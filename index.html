@@ -1,0 +1,2153 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Layen Barber Studio | Agenda Online</title>
+  <meta name="description" content="Reserva tu corte en Layen Barber Studio. Lugo 3128 y atención a domicilio. Taper Fade, Degradados, Barba y Pack 5 cortes." />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23070709'/%3E%3Ctext x='14' y='44' font-family='Georgia,serif' font-size='38' fill='%23FFFFFF'%3EL%3C/text%3E%3Ctext x='30' y='44' font-family='Georgia,serif' font-size='38' fill='%23C9AE7A'%3EB%3C/text%3E%3C/svg%3E" />
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            obsidian: '#070709',
+            studio: '#14171f',
+            slatewall: '#202430',
+            gold: '#C9AE7A',
+            goldlight: '#E0CA9B',
+            golddark: '#9E8250',
+          },
+          fontFamily: {
+            serifbrand: ['"Cormorant Garamond"', 'Georgia', 'serif'],
+            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    :root {
+      --gold: #C9AE7A;
+      --bg: #070709;
+      --slate: #1c202a;
+    }
+    html { scroll-behavior: smooth; }
+    body {
+      background-color: var(--bg);
+      color: #f4f4f6;
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+      overflow-x: hidden;
+    }
+    .studio-geo-bg {
+      background-color: #090a0f;
+      background-image:
+        radial-gradient(ellipse 80% 45% at 50% 0%, rgba(226, 236, 255, 0.085) 0%, rgba(15, 18, 28, 0) 70%),
+        url("data:image/svg+xml,%3Csvg width='360' height='360' viewBox='0 0 360 360' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%23ffffff' stroke-opacity='0.055' stroke-width='2'%3E%3Cpath d='M0 70 L140 0 L240 160 L80 230 Z'/%3E%3Cpath d='M140 0 L360 90 L240 160'/%3E%3Cpath d='M240 160 L360 280 L170 360 L80 230'/%3E%3Cpath d='M0 70 L80 230 L0 330'/%3E%3Cpath d='M170 360 L60 270 L120 140'/%3E%3Cpath d='M290 60 L210 260 L360 210'/%3E%3C/g%3E%3C/svg%3E");
+      background-size: 100% 100%, 420px 420px;
+    }
+    .hex-glow-bg {
+      background-image: url("data:image/svg+xml,%3Csvg width='120' height='104' viewBox='0 0 120 104' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M30 2 L90 2 L118 52 L90 102 L30 102 L2 52 Z' fill='none' stroke='%23e8f0ff' stroke-opacity='0.075' stroke-width='2'/%3E%3C/svg%3E");
+      background-size: 132px 114px;
+    }
+    .gold-rule {
+      background: linear-gradient(90deg, transparent 0%, #C9AE7A 50%, transparent 100%);
+      height: 1px;
+    }
+    .gold-rule-left {
+      background: linear-gradient(90deg, rgba(201,174,122,0.15) 0%, #C9AE7A 100%);
+      height: 1px;
+    }
+    .gold-rule-right {
+      background: linear-gradient(90deg, #C9AE7A 0%, rgba(201,174,122,0.15) 100%);
+      height: 1px;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .glass-card {
+      background: linear-gradient(160deg, rgba(26, 30, 41, 0.88) 0%, rgba(12, 13, 18, 0.94) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .glass-gold {
+      background: linear-gradient(160deg, rgba(201, 174, 122, 0.14) 0%, rgba(16, 17, 22, 0.95) 100%);
+      border: 1px solid rgba(201, 174, 122, 0.42);
+    }
+    .toast-enter { animation: toastIn 0.25s ease-out; }
+    @keyframes toastIn {
+      from { transform: translate(-50%, 16px); opacity: 0; }
+      to { transform: translate(-50%, 0); opacity: 1; }
+    }
+    @media (max-width: 640px) {
+      input, select, textarea { font-size: 16px !important; }
+    }
+  </style>
+</head>
+<body class="studio-geo-bg min-h-screen antialiased selection:bg-gold/30 selection:text-white">
+
+  <div id="toast" class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-[120] px-4 py-2.5 rounded-full bg-zinc-900/95 border border-gold/40 text-sm text-white shadow-2xl whitespace-nowrap max-w-[92vw] truncate toast-enter"></div>
+
+  <!-- VISTA PÚBLICA (CLIENTES) -->
+  <div id="public-view">
+    <div id="top-banner" class="bg-gradient-to-r from-[#19160e] via-[#2c2516] to-[#19160e] border-b border-gold/25 px-4 py-2 text-center text-xs sm:text-sm text-goldlight font-medium tracking-wide">
+      Agenda Fiestas abierta · Reserva tu hora con $3.000 de abono
+    </div>
+
+    <header class="sticky top-0 z-40 bg-obsidian/85 backdrop-blur-md border-b border-white/10">
+      <div class="max-w-5xl mx-auto px-4 h-16 flex items-center justify-between gap-3">
+        <a href="#inicio" class="flex items-center gap-2.5 min-w-0">
+          <img src="img/logo.jpg" alt="Layen Barber Studio" class="w-10 h-10 rounded-lg object-cover border border-gold/30 bg-black shrink-0"
+               onerror="this.classList.add('hidden'); this.nextElementSibling.classList.remove('hidden');" />
+          <div class="hidden w-10 h-10 rounded-lg border border-gold/40 bg-black flex items-center justify-center shrink-0 font-serifbrand text-xl font-bold leading-none">
+            <span class="text-white">L</span><span class="text-gold -ml-0.5">B</span>
+          </div>
+          <div class="leading-tight truncate">
+            <div class="font-serifbrand text-lg sm:text-xl font-semibold tracking-wider text-white truncate" id="nav-brand">LAYEN BARBER</div>
+            <div class="text-[10px] tracking-[0.22em] text-gold uppercase">Studio · <span id="nav-addr">Lugo 3128</span></div>
+          </div>
+        </a>
+
+        <nav class="hidden md:flex items-center gap-6 text-sm text-zinc-300">
+          <a href="#servicios" class="hover:text-gold transition">Precios</a>
+          <a href="#galeria" class="hover:text-gold transition">Cortes</a>
+          <a href="#estudio" class="hover:text-gold transition">Estudio</a>
+          <a href="#reservar" class="px-4 py-2 rounded-full bg-gold text-obsidian font-semibold hover:bg-goldlight transition">Reservar hora</a>
+        </nav>
+
+        <a href="#reservar" class="md:hidden px-3.5 py-2 rounded-full bg-gold text-obsidian text-xs font-bold tracking-wide shrink-0 hover:bg-goldlight transition">
+          Agendar
+        </a>
+      </div>
+    </header>
+
+    <section id="inicio" class="relative hex-glow-bg border-b border-white/10">
+      <div class="max-w-5xl mx-auto px-4 py-12 sm:py-16 grid md:grid-cols-12 gap-8 items-center">
+        <div class="md:col-span-7 text-center md:text-left">
+          <div class="inline-flex items-center gap-3 mb-5">
+            <div class="gold-rule-left w-10 sm:w-14"></div>
+            <span class="text-[11px] uppercase tracking-[0.28em] text-gold font-semibold">Barbería Profesional</span>
+            <div class="gold-rule-right w-10 sm:w-14"></div>
+          </div>
+
+          <h1 class="font-serifbrand text-5xl sm:text-6xl lg:text-7xl font-semibold tracking-tight leading-[0.95] text-white">
+            LAYEN <span class="text-gold">BARBER</span><br />
+            <span class="text-3xl sm:text-4xl lg:text-5xl tracking-[0.16em] font-medium text-zinc-200">STUDIO</span>
+          </h1>
+
+          <p class="mt-4 text-zinc-300 text-sm sm:text-base max-w-xl mx-auto md:mx-0 leading-relaxed">
+            Cortes limpios, degradados precisos y atención personalizada en <strong class="text-white" id="hero-addr">Lugo 3128</strong> o a domicilio. Agenda tu bloque de <strong class="text-white" id="hero-dur">45 min</strong> directo online.
+          </p>
+
+          <div class="mt-6 flex flex-wrap justify-center md:justify-start gap-2 text-xs">
+            <span class="px-3 py-1.5 rounded-full bg-white/5 border border-white/10 text-zinc-200">Abono <strong class="text-gold" id="hero-abono">$3.000</strong></span>
+            <span class="px-3 py-1.5 rounded-full bg-white/5 border border-white/10 text-zinc-200">Aviso <strong class="text-white" id="hero-notice">1 hr antes</strong></span>
+            <span class="px-3 py-1.5 rounded-full bg-white/5 border border-white/10 text-zinc-200">Tolerancia <strong class="text-white" id="hero-tol">10 min</strong></span>
+            <span class="px-3 py-1.5 rounded-full bg-white/5 border border-white/10 text-zinc-200">Efectivo & Transferencia</span>
+          </div>
+
+          <div class="mt-7 flex flex-col sm:flex-row gap-3 justify-center md:justify-start">
+            <a href="#reservar" class="px-6 py-3.5 rounded-xl bg-gold text-obsidian font-bold text-sm tracking-wide hover:bg-goldlight transition shadow-lg shadow-gold/15 text-center">
+              Reservar mi hora ahora
+            </a>
+            <a id="hero-wa-btn" href="https://wa.me/56944784154" target="_blank" rel="noopener" class="px-6 py-3.5 rounded-xl bg-white/5 border border-white/15 text-white font-semibold text-sm hover:bg-white/10 transition text-center">
+              Consultar por WhatsApp
+            </a>
+          </div>
+        </div>
+
+        <div class="md:col-span-5">
+          <div class="glass-gold rounded-2xl overflow-hidden shadow-2xl max-w-sm mx-auto">
+            <div class="relative aspect-[4/5] bg-zinc-950">
+              <img src="img/jorge-tomas.jpg" alt="Corte de DJ Jorge Tomas realizado en Layen Barber Studio" class="w-full h-full object-cover object-top"
+                   onerror="this.classList.add('hidden'); this.nextElementSibling.classList.remove('hidden');" />
+              <div class="hidden absolute inset-0 flex flex-col items-center justify-center p-6 text-center bg-gradient-to-b from-slatewall to-obsidian">
+                <div class="font-serifbrand text-5xl font-bold mb-2"><span class="text-white">L</span><span class="text-gold">B</span></div>
+                <p class="text-xs text-zinc-300">Sube la foto de DJ Jorge Tomas como <code class="text-gold">img/jorge-tomas.jpg</code></p>
+              </div>
+              <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/95 via-black/60 to-transparent p-4 pt-12">
+                <span class="inline-block px-2.5 py-0.5 rounded-full bg-gold text-obsidian text-[10px] font-bold uppercase tracking-wider mb-1.5">
+                  Cliente Destacado · DJ
+                </span>
+                <h2 class="font-serifbrand text-2xl font-semibold text-white leading-tight">Corte de DJ Jorge Tomas</h2>
+                <p class="text-xs text-zinc-300 mt-0.5">Degradado limpio en Layen Barber Studio</p>
+                <button type="button" onclick="pickStyle('Corte estilo DJ Jorge Tomas (degradado limpio)')" class="mt-3 w-full py-2 rounded-lg bg-white/10 hover:bg-gold hover:text-obsidian border border-gold/40 text-xs font-semibold text-goldlight transition">
+                  Quiero este estilo →
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="servicios" class="max-w-5xl mx-auto px-4 py-12 sm:py-16">
+      <div class="text-center mb-8">
+        <span class="text-xs uppercase tracking-[0.25em] text-gold font-semibold">Tarifas</span>
+        <h2 class="font-serifbrand text-4xl sm:text-5xl font-semibold text-white mt-1">Servicios & Promociones</h2>
+        <div class="gold-rule w-28 mx-auto mt-3"></div>
+      </div>
+
+      <div class="grid sm:grid-cols-3 gap-4 mb-6">
+        <div class="glass-card rounded-2xl p-5 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between">
+              <span class="text-xs uppercase tracking-widest text-zinc-400">En estudio</span>
+              <span class="text-xs px-2 py-0.5 rounded-full bg-white/5 text-zinc-300" id="card-dur">45 min</span>
+            </div>
+            <h3 class="font-serifbrand text-2xl text-white font-semibold mt-2">Corte de Pelo</h3>
+            <p class="text-xs text-zinc-400 mt-1">Taper fade, degradados, corte clásico o texturizado en <span class="text-zinc-200" id="card-addr">Lugo 3128</span>.</p>
+          </div>
+          <div class="mt-5 flex items-end justify-between">
+            <span class="text-3xl font-bold text-white" id="price-corte">$10.000</span>
+            <button type="button" onclick="selectMode('estudio', true)" class="text-xs font-semibold text-gold hover:text-goldlight underline underline-offset-4">Elegir →</button>
+          </div>
+        </div>
+
+        <div class="glass-gold rounded-2xl p-5 flex flex-col justify-between relative overflow-hidden">
+          <div class="absolute top-3 right-3 px-2.5 py-0.5 rounded-full bg-gold text-obsidian text-[10px] font-bold uppercase">Ahorras $10.000</div>
+          <div>
+            <span class="text-xs uppercase tracking-widest text-gold">Promoción</span>
+            <h3 class="font-serifbrand text-2xl text-white font-semibold mt-2">Pack 5 Cortes</h3>
+            <p class="text-xs text-zinc-300 mt-1">Paga 4 y llévate 5 cortes (<strong class="text-white" id="price-pack-unit">$8.000 c/u</strong>). Ideal para mantener tu fade impecable.</p>
+          </div>
+          <div class="mt-5 flex items-end justify-between">
+            <div>
+              <span class="text-xs text-zinc-400 line-through block" id="price-pack-old">$50.000</span>
+              <span class="text-3xl font-bold text-gold" id="price-pack">$40.000</span>
+            </div>
+            <button type="button" onclick="selectMode('pack', true)" class="px-3 py-1.5 rounded-lg bg-gold text-obsidian text-xs font-bold hover:bg-goldlight transition">Lo quiero</button>
+          </div>
+        </div>
+
+        <div class="glass-card rounded-2xl p-5 flex flex-col justify-between">
+          <div>
+            <span class="text-xs uppercase tracking-widest text-zinc-400">Servicio VIP</span>
+            <h3 class="font-serifbrand text-2xl text-white font-semibold mt-2">A Domicilio</h3>
+            <p class="text-xs text-zinc-400 mt-1">Voy hasta tu casa con todo el equipo. Puedes sumar barba, mascarilla, línea o diseño.</p>
+          </div>
+          <div class="mt-5 flex items-end justify-between">
+            <span class="text-3xl font-bold text-white" id="price-dom">$20.000</span>
+            <button type="button" onclick="selectMode('domicilio', true)" class="text-xs font-semibold text-gold hover:text-goldlight underline underline-offset-4">Elegir →</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="glass-card rounded-2xl p-5">
+        <h3 class="text-xs uppercase tracking-[0.2em] text-gold font-semibold mb-3">Adicionales (súmalos al reservar)</h3>
+        <div id="addons-display" class="grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
+      </div>
+    </section>
+
+    <section id="reservar" class="max-w-5xl mx-auto px-4 py-10 sm:py-14">
+      <div class="glass-card rounded-3xl p-5 sm:p-8 border border-gold/25 shadow-2xl">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-6 pb-4 border-b border-white/10">
+          <div>
+            <span class="text-xs uppercase tracking-[0.25em] text-gold font-semibold">Reserva Online</span>
+            <h2 class="font-serifbrand text-3xl sm:text-4xl font-semibold text-white mt-0.5">Agenda tu hora</h2>
+          </div>
+          <div class="flex items-center gap-2 text-xs">
+            <span id="public-sync-dot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+            <span id="public-sync-text" class="text-zinc-400">Cargando agenda…</span>
+          </div>
+        </div>
+
+        <form id="booking-form" class="space-y-6">
+          <div>
+            <label class="block text-xs font-semibold uppercase tracking-widest text-gold mb-2.5">1. Elige tu servicio</label>
+            <div class="grid sm:grid-cols-3 gap-2.5" id="mode-buttons">
+              <button type="button" data-mode="estudio" onclick="selectMode('estudio', false)" class="mode-btn text-left p-3.5 rounded-xl border transition">
+                <div class="flex justify-between items-center">
+                  <span class="font-semibold text-sm text-white">Corte en estudio</span>
+                  <span class="font-bold text-gold text-sm" id="mb-estudio">$10.000</span>
+                </div>
+                <div class="text-[11px] text-zinc-400 mt-0.5" id="mb-estudio-sub">Lugo 3128 · 45 min</div>
+              </button>
+              <button type="button" data-mode="domicilio" onclick="selectMode('domicilio', false)" class="mode-btn text-left p-3.5 rounded-xl border transition">
+                <div class="flex justify-between items-center">
+                  <span class="font-semibold text-sm text-white">A domicilio</span>
+                  <span class="font-bold text-gold text-sm" id="mb-dom">$20.000</span>
+                </div>
+                <div class="text-[11px] text-zinc-400 mt-0.5">Atención en tu casa</div>
+              </button>
+              <button type="button" data-mode="pack" onclick="selectMode('pack', false)" class="mode-btn text-left p-3.5 rounded-xl border transition">
+                <div class="flex justify-between items-center">
+                  <span class="font-semibold text-sm text-white">Pack 5 Cortes</span>
+                  <span class="font-bold text-gold text-sm" id="mb-pack">$40.000</span>
+                </div>
+                <div class="text-[11px] text-zinc-400 mt-0.5">Agenda tu 1° corte hoy</div>
+              </button>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold uppercase tracking-widest text-gold mb-2.5">2. ¿Agregas algún extra?</label>
+            <div id="addons-picker" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5"></div>
+          </div>
+
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-2.5">
+              <label class="text-xs font-semibold uppercase tracking-widest text-gold">3. Elige fecha y bloque</label>
+              <input type="date" id="custom-date-picker" class="bg-black/50 border border-white/15 rounded-lg px-2.5 py-1 text-xs text-white focus:outline-none focus:border-gold" />
+            </div>
+            <div id="date-strip" class="flex gap-2 overflow-x-auto no-scrollbar pb-2"></div>
+
+            <div class="mt-3">
+              <div class="flex items-center justify-between text-xs text-zinc-400 mb-2">
+                <span id="selected-date-label">Selecciona un día</span>
+                <span id="slots-count-label"></span>
+              </div>
+              <div id="slots-grid" class="grid grid-cols-3 sm:grid-cols-5 md:grid-cols-6 gap-2"></div>
+            </div>
+          </div>
+
+          <div class="grid sm:grid-cols-2 gap-3.5">
+            <div>
+              <label class="block text-xs text-zinc-300 mb-1">Tu nombre *</label>
+              <input type="text" id="cust-name" required placeholder="Ej: Matías González" class="w-full px-3.5 py-2.5 rounded-xl bg-black/50 border border-white/15 text-white text-sm focus:outline-none focus:border-gold" />
+            </div>
+            <div>
+              <label class="block text-xs text-zinc-300 mb-1">Tu WhatsApp *</label>
+              <input type="tel" id="cust-phone" required placeholder="+56 9 1234 5678" class="w-full px-3.5 py-2.5 rounded-xl bg-black/50 border border-white/15 text-white text-sm focus:outline-none focus:border-gold" />
+            </div>
+            <div>
+              <label class="block text-xs text-zinc-300 mb-1">¿Cómo pagas el saldo el día del corte?</label>
+              <select id="cust-pay" class="w-full px-3.5 py-2.5 rounded-xl bg-black/50 border border-white/15 text-white text-sm focus:outline-none focus:border-gold">
+                <option value="Transferencia">Transferencia</option>
+                <option value="Efectivo">Efectivo</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs text-zinc-300 mb-1" id="notes-label">Estilo / Notas (opcional)</label>
+              <input type="text" id="cust-notes" placeholder="Ej: Taper fade, estilo Jorge Tomas..." class="w-full px-3.5 py-2.5 rounded-xl bg-black/50 border border-white/15 text-white text-sm focus:outline-none focus:border-gold" />
+            </div>
+          </div>
+
+          <div class="rounded-2xl bg-black/50 border border-gold/30 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div class="space-y-1">
+              <div class="flex flex-wrap items-baseline gap-x-4 gap-y-1">
+                <span class="text-xs text-zinc-400">Total servicio: <strong class="text-white text-base" id="sum-total">$10.000</strong></span>
+                <span class="text-xs text-zinc-400">Abono reserva: <strong class="text-gold text-base" id="sum-abono">$3.000</strong></span>
+                <span class="text-xs text-zinc-400">Saldo ese día: <strong class="text-emerald-400 text-base" id="sum-rest">$7.000</strong></span>
+              </div>
+              <p class="text-[11px] text-zinc-400" id="sum-rules">
+                Reglas: abono de $3.000 para asegurar tu hora · avisar 1 hr antes · tolerancia máxima de 10 min por atraso.
+              </p>
+            </div>
+            <div class="flex flex-col gap-2 shrink-0 sm:w-56">
+              <button type="submit" id="btn-submit-booking" class="w-full py-3 px-4 rounded-xl bg-gold text-obsidian font-bold text-sm hover:bg-goldlight transition shadow-lg shadow-gold/15">
+                Confirmar reserva
+              </button>
+              <button type="button" id="btn-pack-only" onclick="orderPackWhatsapp()" class="hidden w-full py-2 px-3 rounded-xl bg-white/5 border border-gold/30 text-goldlight text-xs font-semibold hover:bg-white/10 transition">
+                Solo consultar Pack por WhatsApp
+              </button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <section id="galeria" class="max-w-5xl mx-auto px-4 py-12 sm:py-16">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
+        <div>
+          <span class="text-xs uppercase tracking-[0.25em] text-gold font-semibold">Portafolio Real</span>
+          <h2 class="font-serifbrand text-4xl sm:text-5xl font-semibold text-white mt-1">Galería de Cortes</h2>
+          <p class="text-xs text-zinc-400 mt-1">Toca cualquier foto para verla en grande o pedir ese mismo estilo al agendar.</p>
+        </div>
+        <div class="flex flex-wrap gap-2" id="gallery-filters">
+          <button type="button" data-cat="todos" class="gal-filter px-3 py-1.5 rounded-full text-xs font-semibold transition">Todos</button>
+          <button type="button" data-cat="destacado" class="gal-filter px-3 py-1.5 rounded-full text-xs font-semibold transition">Destacado</button>
+          <button type="button" data-cat="taper" class="gal-filter px-3 py-1.5 rounded-full text-xs font-semibold transition">Taper Fade</button>
+          <button type="button" data-cat="degradado" class="gal-filter px-3 py-1.5 rounded-full text-xs font-semibold transition">Degradados</button>
+          <button type="button" data-cat="diseno" class="gal-filter px-3 py-1.5 rounded-full text-xs font-semibold transition">Con Diseño</button>
+        </div>
+      </div>
+
+      <div id="gallery-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 sm:gap-4"></div>
+    </section>
+
+    <section id="estudio" class="max-w-5xl mx-auto px-4 py-12 sm:py-16 border-t border-white/10">
+      <div class="grid md:grid-cols-2 gap-6">
+        <div class="glass-card rounded-2xl overflow-hidden flex flex-col">
+          <div class="relative aspect-[4/3] bg-zinc-950">
+            <img src="img/estudio.jpg" alt="Interior Layen Barber Studio" class="w-full h-full object-cover"
+                 onerror="this.classList.add('hidden'); this.nextElementSibling.classList.remove('hidden');" />
+            <div class="hidden absolute inset-0 flex flex-col items-center justify-center p-6 text-center bg-slatewall">
+              <div class="font-serifbrand text-4xl font-bold"><span class="text-white">L</span><span class="text-gold">B</span></div>
+              <p class="text-xs text-zinc-300 mt-2">Sube la foto del estudio como <code class="text-gold">img/estudio.jpg</code></p>
+            </div>
+          </div>
+          <div class="p-5 flex-1 flex flex-col justify-between">
+            <div>
+              <span class="text-[11px] uppercase tracking-[0.22em] text-gold font-semibold">El Estudio</span>
+              <h3 class="font-serifbrand text-2xl font-semibold text-white mt-1">Ambiente privado y moderno</h3>
+              <p class="text-sm text-zinc-400 mt-2 leading-relaxed">
+                Atención cómoda y dedicada por hora en <strong class="text-white" id="studio-addr">Lugo 3128</strong>. Te enviamos la ubicación exacta por WhatsApp al confirmar tu reserva.
+              </p>
+            </div>
+            <div class="mt-4 pt-3 border-t border-white/10 text-xs text-zinc-300 flex flex-wrap gap-x-4 gap-y-1">
+              <span>WhatsApp: <strong class="text-white" id="studio-wa">+56 9 4478 4154</strong></span>
+              <span>Pago: <strong class="text-white">Efectivo / Transferencia</strong></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="glass-card rounded-2xl overflow-hidden flex flex-col">
+          <div class="relative aspect-[4/3] bg-zinc-950">
+            <img src="img/certificado.jpg" alt="Certificado profesional de Benjamín Alonso Carters Martínez" class="w-full h-full object-cover"
+                 onerror="this.classList.add('hidden'); this.nextElementSibling.classList.remove('hidden');" />
+            <div class="hidden absolute inset-0 flex flex-col items-center justify-center p-6 text-center bg-slatewall">
+              <div class="font-serifbrand text-4xl font-bold"><span class="text-white">L</span><span class="text-gold">B</span></div>
+              <p class="text-xs text-zinc-300 mt-2">Sube el certificado como <code class="text-gold">img/certificado.jpg</code></p>
+            </div>
+          </div>
+          <div class="p-5 flex-1 flex flex-col justify-between">
+            <div>
+              <span class="text-[11px] uppercase tracking-[0.22em] text-gold font-semibold">Certificación Profesional</span>
+              <h3 class="font-serifbrand text-2xl font-semibold text-white mt-1">Benjamín Alonso Carters Martínez</h3>
+              <p class="text-sm text-zinc-400 mt-2 leading-relaxed">
+                Barbero profesional certificado por <strong class="text-white">Keloke Barber</strong> (8 clases · 32 horas, educador Christopher Pérez C.).
+              </p>
+            </div>
+            <div class="mt-4 pt-3 border-t border-white/10 text-xs text-goldlight">
+              Técnica actualizada en taper fade, degradados y diseño limpio.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="border-t border-white/10 bg-black/70">
+      <div class="max-w-5xl mx-auto px-4 py-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-zinc-400">
+        <div class="flex items-center gap-3">
+          <span class="font-serifbrand text-lg text-white tracking-wider">LAYEN <span class="text-gold">BARBER</span> STUDIO</span>
+          <span>· <span id="foot-addr">Lugo 3128</span></span>
+        </div>
+        <div class="flex items-center gap-4">
+          <a id="foot-wa" href="https://wa.me/56944784154" target="_blank" rel="noopener" class="hover:text-gold transition">WhatsApp</a>
+          <button type="button" onclick="openAdminGate()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/5 border border-white/10 hover:border-gold/40 hover:text-gold transition" title="Panel Barbero">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+            Panel Barbero
+          </button>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- MODAL CONFIRMACIÓN DE RESERVA -->
+  <div id="confirm-modal" class="hidden fixed inset-0 z-[90] bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-gold rounded-3xl max-w-md w-full p-6 max-h-[90vh] overflow-y-auto shadow-2xl">
+      <div class="text-center">
+        <div class="w-12 h-12 mx-auto rounded-full bg-gold/20 border border-gold flex items-center justify-center text-gold mb-3">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+        </div>
+        <h3 class="font-serifbrand text-3xl text-white font-semibold">¡Hora pre-reservada!</h3>
+        <p class="text-xs text-zinc-300 mt-1">Envía el comprobante del abono por WhatsApp para dejarla confirmada.</p>
+      </div>
+
+      <div id="confirm-details" class="mt-4 rounded-2xl bg-black/50 border border-white/10 p-4 text-sm space-y-1.5"></div>
+
+      <div id="confirm-bank-box" class="hidden mt-4 rounded-2xl bg-black/60 border border-gold/30 p-4 text-xs">
+        <div class="flex items-center justify-between mb-2">
+          <span class="uppercase tracking-widest text-gold font-bold">Datos para abono</span>
+          <button type="button" onclick="copyBankData()" class="px-2.5 py-1 rounded-md bg-gold/20 text-goldlight font-semibold hover:bg-gold/30">Copiar</button>
+        </div>
+        <div id="confirm-bank-text" class="text-zinc-200 space-y-0.5 leading-relaxed"></div>
+      </div>
+
+      <div class="mt-5 flex flex-col gap-2.5">
+        <a id="confirm-wa-link" href="#" target="_blank" rel="noopener" class="w-full py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-black font-bold text-sm text-center transition">
+          Enviar comprobante por WhatsApp
+        </a>
+        <button type="button" onclick="closeModal('confirm-modal')" class="w-full py-2.5 rounded-xl bg-white/5 border border-white/10 text-zinc-300 text-sm hover:bg-white/10">
+          Listo, cerrar
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL LIGHTBOX GALERÍA -->
+  <div id="lightbox-modal" class="hidden fixed inset-0 z-[90] bg-black/92 backdrop-blur-sm flex items-center justify-center p-4" onclick="if(event.target===this) closeModal('lightbox-modal')">
+    <div class="max-w-md w-full glass-card rounded-2xl overflow-hidden shadow-2xl">
+      <div class="relative bg-black max-h-[65vh] flex items-center justify-center overflow-hidden">
+        <img id="lb-img" src="" alt="" class="w-full max-h-[65vh] object-contain" />
+        <button type="button" onclick="closeModal('lightbox-modal')" class="absolute top-3 right-3 w-9 h-9 rounded-full bg-black/70 border border-white/20 text-white flex items-center justify-center hover:bg-black">✕</button>
+      </div>
+      <div class="p-4 flex items-center justify-between gap-3">
+        <div>
+          <span id="lb-badge" class="text-[10px] uppercase tracking-wider text-gold font-bold"></span>
+          <h4 id="lb-title" class="font-serifbrand text-2xl text-white font-semibold leading-tight"></h4>
+          <p id="lb-desc" class="text-xs text-zinc-400 mt-0.5"></p>
+        </div>
+        <button type="button" id="lb-pick-btn" class="shrink-0 px-3.5 py-2 rounded-xl bg-gold text-obsidian text-xs font-bold hover:bg-goldlight transition">
+          Quiero este
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL PIN ADMIN -->
+  <div id="pin-modal" class="hidden fixed inset-0 z-[100] bg-black/90 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-gold rounded-3xl max-w-xs w-full p-6 text-center shadow-2xl">
+      <div class="font-serifbrand text-4xl font-bold mb-1"><span class="text-white">L</span><span class="text-gold">B</span></div>
+      <h3 class="text-lg font-semibold text-white">Panel Layen Barber</h3>
+      <p class="text-xs text-zinc-400 mt-1">Ingresa tu PIN para administrar horarios y citas.</p>
+      <form onsubmit="verifyPin(event)" class="mt-4 space-y-3">
+        <input id="pin-input" type="password" inputmode="numeric" maxlength="8" placeholder="••••" autofocus class="w-full text-center tracking-[0.5em] text-2xl py-3 rounded-xl bg-black/60 border border-white/15 text-white focus:outline-none focus:border-gold" />
+        <p id="pin-error" class="hidden text-xs text-rose-400">PIN incorrecto</p>
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-gold text-obsidian font-bold text-sm hover:bg-goldlight">Entrar</button>
+        <button type="button" onclick="closeModal('pin-modal')" class="w-full py-2 text-xs text-zinc-400 hover:text-white">Cancelar</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- PANEL ADMINISTRADOR (BARBERO) -->
+  <div id="admin-view" class="hidden min-h-screen pb-20">
+    <header class="sticky top-0 z-40 bg-obsidian/95 backdrop-blur-md border-b border-gold/25">
+      <div class="max-w-5xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-lg border border-gold/40 bg-black flex items-center justify-center font-serifbrand text-lg font-bold">
+            <span class="text-white">L</span><span class="text-gold -ml-0.5">B</span>
+          </div>
+          <div>
+            <div class="text-sm font-bold text-white leading-tight">Panel Barbero</div>
+            <div class="flex items-center gap-1.5 text-[11px]">
+              <span id="admin-sync-dot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+              <span id="admin-sync-text" class="text-zinc-400">Modo local</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button type="button" id="voice-btn" onclick="toggleVoice()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white/5 border border-gold/30 text-goldlight text-xs font-semibold hover:bg-gold/20 transition" title="Comando de voz">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 1a3 3 0 00-3 3v8a3 3 0 006 0V4a3 3 0 00-3-3z"/><path stroke-linecap="round" stroke-linejoin="round" d="M19 10v2a7 7 0 01-14 0v-2M12 19v4m-4 0h8"/></svg>
+            <span class="hidden sm:inline">Voz</span>
+          </button>
+          <button type="button" onclick="refreshAll()" class="px-3 py-2 rounded-xl bg-white/5 border border-white/10 text-xs text-zinc-200 hover:bg-white/10">↻</button>
+          <button type="button" onclick="exitAdmin()" class="px-3 py-2 rounded-xl bg-white/5 border border-white/10 text-xs text-zinc-200 hover:bg-white/10">Ver web</button>
+        </div>
+      </div>
+
+      <div id="voice-bar" class="hidden max-w-5xl mx-auto px-4 pb-2">
+        <div class="rounded-xl bg-gold/15 border border-gold/30 px-3 py-2 text-xs text-goldlight flex items-center justify-between gap-2">
+          <span id="voice-status">Escuchando… di ej. "bloquear 16:00 hoy" o "liberar 18:30"</span>
+          <button type="button" onclick="stopVoice()" class="text-white/70 hover:text-white">✕</button>
+        </div>
+      </div>
+
+      <div class="max-w-5xl mx-auto px-4 flex gap-1 overflow-x-auto no-scrollbar border-t border-white/5">
+        <button type="button" data-tab="agenda" onclick="switchAdminTab('agenda')" class="admin-tab px-4 py-2.5 text-xs font-semibold whitespace-nowrap border-b-2 transition">Agenda</button>
+        <button type="button" data-tab="horario" onclick="switchAdminTab('horario')" class="admin-tab px-4 py-2.5 text-xs font-semibold whitespace-nowrap border-b-2 transition">Mi Horario</button>
+        <button type="button" data-tab="packs" onclick="switchAdminTab('packs')" class="admin-tab px-4 py-2.5 text-xs font-semibold whitespace-nowrap border-b-2 transition">Packs 5x$40k</button>
+        <button type="button" data-tab="ajustes" onclick="switchAdminTab('ajustes')" class="admin-tab px-4 py-2.5 text-xs font-semibold whitespace-nowrap border-b-2 transition">Ajustes & Supabase</button>
+      </div>
+    </header>
+
+    <main class="max-w-5xl mx-auto px-4 py-5 space-y-5">
+      <section id="tab-agenda" class="space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" onclick="setAdminDate(todayChile())" class="px-3 py-1.5 rounded-lg bg-white/5 border border-white/10 text-xs font-semibold hover:border-gold">Hoy</button>
+            <button type="button" onclick="setAdminDate(addDays(todayChile(),1))" class="px-3 py-1.5 rounded-lg bg-white/5 border border-white/10 text-xs font-semibold hover:border-gold">Mañana</button>
+            <input type="date" id="admin-date" onchange="renderAdminAgenda()" class="bg-black/60 border border-white/15 rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-gold" />
+            <button type="button" onclick="togglePendingView()" id="btn-pending-filter" class="px-3 py-1.5 rounded-lg bg-amber-500/15 border border-amber-500/40 text-amber-300 text-xs font-semibold">Pendientes</button>
+          </div>
+          <button type="button" onclick="openManualModal()" class="px-3.5 py-2 rounded-xl bg-gold text-obsidian text-xs font-bold hover:bg-goldlight">+ Cita / Bloqueo manual</button>
+        </div>
+
+        <div id="admin-kpis" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5"></div>
+        <div id="admin-slots-list" class="space-y-2"></div>
+      </section>
+
+      <section id="tab-horario" class="hidden space-y-5">
+        <div class="glass-card rounded-2xl p-4 sm:p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="text-base font-bold text-white">Horario semanal habitual</h3>
+              <p class="text-xs text-zinc-400">Personaliza tus días, hora de inicio, término y colación.</p>
+            </div>
+            <div class="flex items-center gap-2 text-xs">
+              <span class="text-zinc-400">Cada corte:</span>
+              <select id="sch-slot-min" class="bg-black/60 border border-white/15 rounded-lg px-2 py-1 text-white">
+                <option value="30">30 min</option>
+                <option value="40">40 min</option>
+                <option value="45">45 min</option>
+                <option value="50">50 min</option>
+                <option value="60">60 min</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="weekly-editor" class="space-y-2.5"></div>
+
+          <button type="button" onclick="saveWeeklySchedule()" class="w-full sm:w-auto px-6 py-2.5 rounded-xl bg-gold text-obsidian font-bold text-sm hover:bg-goldlight">
+            Guardar horario semanal
+          </button>
+        </div>
+
+        <div class="glass-gold rounded-2xl p-4 sm:p-5 space-y-4">
+          <div>
+            <span class="text-[10px] uppercase tracking-widest text-gold font-bold">Especial Alta Demanda</span>
+            <h3 class="text-base font-bold text-white">Excepciones por fecha (Fiestas / Horas extra)</h3>
+            <p class="text-xs text-zinc-300 mt-0.5">Cambia el horario solo de un día puntual (ej: 23 dic, 24 dic, 31 dic), ciérralo completo o agrega horas extra.</p>
+          </div>
+
+          <div class="flex flex-wrap gap-1.5 text-xs">
+            <span class="text-zinc-400 self-center mr-1">Atajos:</span>
+            <button type="button" onclick="loadExceptionDate('2026-12-23')" class="px-2.5 py-1 rounded-lg bg-black/50 border border-white/15 hover:border-gold">23 dic</button>
+            <button type="button" onclick="loadExceptionDate('2026-12-24')" class="px-2.5 py-1 rounded-lg bg-black/50 border border-white/15 hover:border-gold">24 dic</button>
+            <button type="button" onclick="loadExceptionDate('2026-12-25')" class="px-2.5 py-1 rounded-lg bg-black/50 border border-white/15 hover:border-gold">25 dic</button>
+            <button type="button" onclick="loadExceptionDate('2026-12-30')" class="px-2.5 py-1 rounded-lg bg-black/50 border border-white/15 hover:border-gold">30 dic</button>
+            <button type="button" onclick="loadExceptionDate('2026-12-31')" class="px-2.5 py-1 rounded-lg bg-black/50 border border-white/15 hover:border-gold">31 dic</button>
+            <button type="button" onclick="loadExceptionDate('2027-01-01')" class="px-2.5 py-1 rounded-lg bg-black/50 border border-white/15 hover:border-gold">1 ene</button>
+          </div>
+
+          <div class="grid sm:grid-cols-2 md:grid-cols-4 gap-3 items-end">
+            <div>
+              <label class="block text-xs text-zinc-300 mb-1">Fecha</label>
+              <input type="date" id="exc-date" onchange="loadExceptionDate(this.value)" class="w-full px-3 py-2 rounded-xl bg-black/60 border border-white/15 text-white text-sm" />
+            </div>
+            <label class="flex items-center gap-2 pb-2.5 cursor-pointer text-sm text-zinc-200">
+              <input type="checkbox" id="exc-closed" class="w-4 h-4 accent-amber-400" onchange="toggleExcFields()" />
+              Cerrado todo el día
+            </label>
+            <div id="exc-open-wrap">
+              <label class="block text-xs text-zinc-300 mb-1">Abre (opcional)</label>
+              <input type="time" id="exc-open" class="w-full px-3 py-2 rounded-xl bg-black/60 border border-white/15 text-white text-sm" />
+            </div>
+            <div id="exc-close-wrap">
+              <label class="block text-xs text-zinc-300 mb-1">Cierra (opcional)</label>
+              <input type="time" id="exc-close" class="w-full px-3 py-2 rounded-xl bg-black/60 border border-white/15 text-white text-sm" />
+            </div>
+          </div>
+
+          <div id="exc-extras-wrap" class="space-y-2">
+            <label class="block text-xs text-zinc-300">Agregar horas extra puntuales (ej. sobrecupo 21:30)</label>
+            <div class="flex gap-2">
+              <input type="time" id="exc-extra-input" class="px-3 py-2 rounded-xl bg-black/60 border border-white/15 text-white text-sm" />
+              <button type="button" onclick="addExcExtraSlot()" class="px-4 py-2 rounded-xl bg-white/10 border border-gold/40 text-goldlight text-xs font-semibold hover:bg-white/15">+ Agregar hora</button>
+            </div>
+            <div id="exc-extras-pills" class="flex flex-wrap gap-1.5"></div>
+          </div>
+
+          <div class="flex flex-wrap gap-2">
+            <button type="button" onclick="saveException()" class="px-5 py-2.5 rounded-xl bg-gold text-obsidian font-bold text-sm hover:bg-goldlight">Guardar excepción</button>
+          </div>
+
+          <div class="pt-3 border-t border-white/10">
+            <h4 class="text-xs font-semibold uppercase tracking-widest text-zinc-400 mb-2">Excepciones guardadas</h4>
+            <div id="exc-list" class="space-y-2"></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="tab-packs" class="hidden space-y-4">
+        <div class="glass-card rounded-2xl p-4 sm:p-5">
+          <h3 class="text-base font-bold text-white mb-3">Registrar Pack 5 Cortes ($40.000)</h3>
+          <form onsubmit="addPack(event)" class="grid sm:grid-cols-4 gap-2.5 items-end">
+            <div>
+              <label class="block text-xs text-zinc-400 mb-1">Cliente *</label>
+              <input type="text" id="pack-name" required placeholder="Nombre" class="w-full px-3 py-2 rounded-xl bg-black/60 border border-white/15 text-white text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs text-zinc-400 mb-1">WhatsApp *</label>
+              <input type="tel" id="pack-phone" required placeholder="+56 9..." class="w-full px-3 py-2 rounded-xl bg-black/60 border border-white/15 text-white text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs text-zinc-400 mb-1">Notas</label>
+              <input type="text" id="pack-notes" placeholder="Ej: pagado por transf." class="w-full px-3 py-2 rounded-xl bg-black/60 border border-white/15 text-white text-sm" />
+            </div>
+            <button type="submit" class="py-2.5 rounded-xl bg-gold text-obsidian font-bold text-sm hover:bg-goldlight">+ Crear Pack</button>
+          </form>
+        </div>
+
+        <div id="packs-list" class="grid sm:grid-cols-2 gap-3"></div>
+      </section>
+
+      <section id="tab-ajustes" class="hidden space-y-5">
+        <div class="glass-card rounded-2xl p-4 sm:p-5 space-y-4">
+          <h3 class="text-base font-bold text-white">Datos del local, precios y reglas</h3>
+          <div class="grid sm:grid-cols-2 md:grid-cols-3 gap-3 text-sm">
+            <div class="md:col-span-2">
+              <label class="block text-xs text-zinc-400 mb-1">Banner superior (aviso fiestas)</label>
+              <input type="text" id="set-banner" class="w-full px-3 py-2 rounded-xl bg-black/60 border border-white/15 text-white" />
+            </div>
+            <div>
+              <label class="block text-xs text-zinc-400 mb-1">Dirección visible</label>
+              <input type="text" id="set-addr" class="w-full px-3 py-2 rounded-xl bg-black/60 border border-white/15 text-white" />
+            </div>
+            <div>
+              <label class="block text-xs text-zinc-400 mb-1">WhatsApp (con 569...)</label>
+              <input type="text" id="set-wa" class="w-full px-3 py-2 rounded-xl bg-black/60 border border-white/15 text-white" />
+            </div>
+            <div>
+              <label class="block text-xs text-zinc-400 mb-1">Anticipación mínima (min)</label>
+              <input type="number" id="set-notice" class="w-full px-3 py-2 rounded-xl bg-black/60 border border-white/15 text-white" />
+            </div>
+            <div>
+              <label class="block text-xs text-zinc-400 mb-1">Tolerancia atraso (min)</label>
+              <input type="number" id="set-tol" class="w-full px-3 py-2 rounded-xl bg-black/60 border border-white/15 text-white" />
+            </div>
+            <div>
+              <label class="block text-xs text-zinc-400 mb-1">Corte en estudio ($)</label>
+              <input type="number" id="set-p-corte" class="w-full px-3 py-2 rounded-xl bg-black/60 border border-white/15 text-white" />
+            </div>
+            <div>
+              <label class="block text-xs text-zinc-400 mb-1">Corte a domicilio ($)</label>
+              <input type="number" id="set-p-dom" class="w-full px-3 py-2 rounded-xl bg-black/60 border border-white/15 text-white" />
+            </div>
+            <div>
+              <label class="block text-xs text-zinc-400 mb-1">Pack 5 cortes ($)</label>
+              <input type="number" id="set-p-pack" class="w-full px-3 py-2 rounded-xl bg-black/60 border border-white/15 text-white" />
+            </div>
+            <div>
+              <label class="block text-xs text-zinc-400 mb-1">Abono reserva ($)</label>
+              <input type="number" id="set-p-abono" class="w-full px-3 py-2 rounded-xl bg-black/60 border border-white/15 text-white" />
+            </div>
+            <div>
+              <label class="block text-xs text-zinc-400 mb-1">Extra Mascarilla ($)</label>
+              <input type="number" id="set-p-masc" class="w-full px-3 py-2 rounded-xl bg-black/60 border border-white/15 text-white" />
+            </div>
+            <div>
+              <label class="block text-xs text-zinc-400 mb-1">Extra Barba ($)</label>
+              <input type="number" id="set-p-barba" class="w-full px-3 py-2 rounded-xl bg-black/60 border border-white/15 text-white" />
+            </div>
+            <div>
+              <label class="block text-xs text-zinc-400 mb-1">Extra Línea ($)</label>
+              <input type="number" id="set-p-linea" class="w-full px-3 py-2 rounded-xl bg-black/60 border border-white/15 text-white" />
+            </div>
+            <div>
+              <label class="block text-xs text-zinc-400 mb-1">Extra Diseño ($)</label>
+              <input type="number" id="set-p-diseno" class="w-full px-3 py-2 rounded-xl bg-black/60 border border-white/15 text-white" />
+            </div>
+            <div>
+              <label class="block text-xs text-zinc-400 mb-1">PIN Panel Barbero</label>
+              <input type="text" id="set-pin" maxlength="8" class="w-full px-3 py-2 rounded-xl bg-black/60 border border-white/15 text-white" />
+            </div>
+          </div>
+
+          <div class="pt-4 border-t border-white/10">
+            <h4 class="text-xs font-bold uppercase tracking-widest text-gold mb-2">Datos bancarios (para mostrar al reservar el abono)</h4>
+            <div class="grid sm:grid-cols-2 md:grid-cols-3 gap-3 text-sm">
+              <input type="text" id="bank-banco" placeholder="Banco (ej: BancoEstado)" class="px-3 py-2 rounded-xl bg-black/60 border border-white/15 text-white" />
+              <input type="text" id="bank-tipo" placeholder="Tipo cuenta (ej: CuentaRUT)" class="px-3 py-2 rounded-xl bg-black/60 border border-white/15 text-white" />
+              <input type="text" id="bank-num" placeholder="N° de cuenta" class="px-3 py-2 rounded-xl bg-black/60 border border-white/15 text-white" />
+              <input type="text" id="bank-rut" placeholder="RUT" class="px-3 py-2 rounded-xl bg-black/60 border border-white/15 text-white" />
+              <input type="text" id="bank-nombre" placeholder="Nombre titular" class="px-3 py-2 rounded-xl bg-black/60 border border-white/15 text-white" />
+              <input type="email" id="bank-mail" placeholder="Correo (opcional)" class="px-3 py-2 rounded-xl bg-black/60 border border-white/15 text-white" />
+            </div>
+          </div>
+
+          <button type="button" onclick="saveSettingsForm()" class="px-6 py-2.5 rounded-xl bg-gold text-obsidian font-bold text-sm hover:bg-goldlight">
+            Guardar ajustes
+          </button>
+        </div>
+
+        <div class="glass-gold rounded-2xl p-4 sm:p-5 space-y-3">
+          <div>
+            <h3 class="text-base font-bold text-white">Conexión Supabase (Sincronización en vivo)</h3>
+            <p class="text-xs text-zinc-300 mt-0.5">Ya viene conectado por defecto para todos los clientes. Solo cambia esto si alguna vez migras de proyecto Supabase.</p>
+          </div>
+          <div class="space-y-2.5 text-sm">
+            <div>
+              <label class="block text-xs text-zinc-300 mb-1">Project URL (sin /rest/v1/)</label>
+              <input type="url" id="sb-url-input" placeholder="https://xxxxxxxx.supabase.co" class="w-full px-3 py-2 rounded-xl bg-black/60 border border-white/15 text-white" />
+            </div>
+            <div>
+              <label class="block text-xs text-zinc-300 mb-1">Publishable / Anon Public Key</label>
+              <input type="text" id="sb-key-input" placeholder="sb_publishable_... o eyJhbGciOi..." class="w-full px-3 py-2 rounded-xl bg-black/60 border border-white/15 text-white" />
+            </div>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" onclick="saveSupabaseCreds()" class="px-5 py-2.5 rounded-xl bg-gold text-obsidian font-bold text-sm hover:bg-goldlight">Conectar y sincronizar</button>
+            <button type="button" onclick="clearSupabaseCreds()" class="px-4 py-2.5 rounded-xl bg-white/5 border border-white/15 text-xs text-zinc-300 hover:bg-white/10">Restaurar conexión por defecto</button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- MODAL CITA / BLOQUEO MANUAL -->
+  <div id="manual-modal" class="hidden fixed inset-0 z-[95] bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-card rounded-3xl max-w-sm w-full p-5 border border-gold/30 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-bold text-white">Agregar manual</h3>
+        <button type="button" onclick="closeModal('manual-modal')" class="text-zinc-400 hover:text-white">✕</button>
+      </div>
+      <div class="grid grid-cols-2 gap-2 text-xs">
+        <button type="button" id="mt-cita" onclick="setManualType('cita')" class="py-2 rounded-xl font-bold border">Cita cliente</button>
+        <button type="button" id="mt-bloqueo" onclick="setManualType('bloqueo')" class="py-2 rounded-xl font-bold border">Solo bloquear hora</button>
+      </div>
+      <form onsubmit="submitManual(event)" class="space-y-3 text-sm">
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block text-xs text-zinc-400 mb-1">Fecha</label>
+            <input type="date" id="man-date" required class="w-full px-2.5 py-2 rounded-xl bg-black/60 border border-white/15 text-white" />
+          </div>
+          <div>
+            <label class="block text-xs text-zinc-400 mb-1">Hora</label>
+            <input type="time" id="man-time" required class="w-full px-2.5 py-2 rounded-xl bg-black/60 border border-white/15 text-white" />
+          </div>
+        </div>
+        <div id="man-cita-fields" class="space-y-2.5">
+          <input type="text" id="man-name" placeholder="Nombre cliente" class="w-full px-3 py-2 rounded-xl bg-black/60 border border-white/15 text-white" />
+          <input type="tel" id="man-phone" placeholder="WhatsApp (opcional)" class="w-full px-3 py-2 rounded-xl bg-black/60 border border-white/15 text-white" />
+          <select id="man-mode" class="w-full px-3 py-2 rounded-xl bg-black/60 border border-white/15 text-white">
+            <option value="estudio">En estudio ($10.000)</option>
+            <option value="domicilio">A domicilio ($20.000)</option>
+            <option value="pack">Pack 5 cortes ($0 uso)</option>
+          </select>
+          <select id="man-status" class="w-full px-3 py-2 rounded-xl bg-black/60 border border-white/15 text-white">
+            <option value="confirmado">Confirmado</option>
+            <option value="pendiente">Pendiente de abono</option>
+          </select>
+        </div>
+        <input type="text" id="man-note" placeholder="Motivo / Nota (ej: colación, DM, diseño)" class="w-full px-3 py-2 rounded-xl bg-black/60 border border-white/15 text-white" />
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-gold text-obsidian font-bold hover:bg-goldlight">Guardar</button>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // CONEXIÓN SUPABASE (ya lista sin /rest/v1/)
+    // =========================================================================
+    const DEFAULT_SUPABASE_URL = "https://ivwudawukovdozrpdpff.supabase.co";
+    const DEFAULT_SUPABASE_KEY = "sb_publishable_i6SegRKfR3-gMdQdOdLoEg_n2cTjVJS";
+
+    const TZ = "America/Santiago";
+    const DAYS_ES = ["Domingo", "Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado"];
+    const DAYS_SHORT = ["Dom", "Lun", "Mar", "Mié", "Jue", "Vie", "Sáb"];
+    const MONTHS_SHORT = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
+    const ACTIVE_STATES = ["pendiente", "confirmado", "completado"];
+
+    const DEFAULT_GALLERY = [
+      {
+        src: "img/jorge-tomas.jpg",
+        title: "DJ Jorge Tomas",
+        badge: "Cliente Destacado",
+        cats: ["destacado", "degradado"],
+        desc: "Degradado limpio · Corte realizado en Layen Barber Studio",
+        featured: true,
+      },
+      { src: "img/taper-1.jpg", title: "Taper Fade Rizado", badge: "Taper Fade", cats: ["taper"], desc: "Degradado en patillas y nuca conservando textura natural" },
+      { src: "img/taper-2.jpg", title: "Taper Fade Texturizado", badge: "Taper Fade", cats: ["taper"], desc: "Laterales limpios con volumen hacia adelante" },
+      { src: "img/taper-3.jpg", title: "Taper Fade Clásico", badge: "Taper Fade", cats: ["taper"], desc: "Acabado natural con transición suave" },
+      { src: "img/degradado-diseno.jpg", title: "Degradado + Línea Doble", badge: "Diseño", cats: ["degradado", "diseno"], desc: "Degradado pulido con doble línea lateral" },
+      { src: "img/degradado-4.jpg", title: "Degradado Texturizado", badge: "Degradado", cats: ["degradado"], desc: "Fade limpio con flequillo texturizado" },
+      { src: "img/degradado-1.jpg", title: "Degradado #1", badge: "Degradado", cats: ["degradado"], desc: "Transición alta limpia con rizos arriba" },
+      { src: "img/degradado-2.jpg", title: "Degradado #2", badge: "Degradado", cats: ["degradado"], desc: "Drop fade suave con volumen superior" },
+      { src: "img/degradado-3.jpg", title: "Degradado #3", badge: "Degradado", cats: ["degradado"], desc: "Crop limpio con desvanecido cerrado" },
+      { src: "img/degradado-5.jpg", title: "Degradado Drop V", badge: "Degradado", cats: ["degradado"], desc: "Caída en nuca limpia y definida" },
+      { src: "img/degradado-6.jpg", title: "Degradado #6", badge: "Degradado", cats: ["degradado"], desc: "Desvanecido pulido a piel" },
+    ];
+
+    const DEFAULT_SETTINGS = {
+      banner: "Agenda Fiestas abierta · Reserva tu hora con $3.000 de abono",
+      address: "Lugo 3128",
+      whatsapp: "56944784154",
+      pin: "1234",
+      noticeMin: 60,
+      toleranceMin: 10,
+      prices: {
+        corte: 10000,
+        domicilio: 20000,
+        pack: 40000,
+        abono: 3000,
+        mascarilla: 1000,
+        barba: 2000,
+        linea: 1000,
+        diseno: 2000,
+      },
+      bank: { banco: "", tipo: "", numero: "", rut: "", nombre: "", email: "" },
+      schedule: {
+        slotMin: 45,
+        week: {
+          0: { open: false, start: "11:00", end: "18:00", breakOn: false, breakStart: "14:00", breakEnd: "15:00" },
+          1: { open: true, start: "11:00", end: "20:00", breakOn: false, breakStart: "14:00", breakEnd: "15:00" },
+          2: { open: true, start: "11:00", end: "20:00", breakOn: false, breakStart: "14:00", breakEnd: "15:00" },
+          3: { open: true, start: "11:00", end: "20:00", breakOn: false, breakStart: "14:00", breakEnd: "15:00" },
+          4: { open: true, start: "11:00", end: "20:00", breakOn: false, breakStart: "14:00", breakEnd: "15:00" },
+          5: { open: true, start: "10:00", end: "21:00", breakOn: false, breakStart: "14:00", breakEnd: "15:00" },
+          6: { open: true, start: "10:00", end: "21:00", breakOn: false, breakStart: "14:00", breakEnd: "15:00" },
+        },
+        exceptions: {},
+      },
+    };
+
+    const state = {
+      settings: deepClone(DEFAULT_SETTINGS),
+      bookings: [],
+      blocks: [],
+      packs: [],
+      mode: "estudio",
+      extras: [],
+      selectedDate: "",
+      selectedSlot: "",
+      galleryFilter: "todos",
+      adminTab: "agenda",
+      adminDate: "",
+      pendingOnly: false,
+      manualType: "cita",
+      excTempExtras: [],
+      lastBankText: "",
+      supabase: null,
+      realtimeChannel: null,
+      isOnline: false,
+    };
+
+    function deepClone(obj) { return JSON.parse(JSON.stringify(obj)); }
+    function esc(s) {
+      return String(s ?? "")
+        .replace(/&/g, "&amp;").replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+    }
+    function clp(n) { return "$" + Number(n || 0).toLocaleString("es-CL"); }
+    function cleanPhone(p) { return String(p || "").replace(/\D/g, ""); }
+    function waUrl(phone, text) {
+      let d = cleanPhone(phone);
+      if (d.length === 9 && d.startsWith("9")) d = "56" + d;
+      return `https://wa.me/${d}?text=${encodeURIComponent(text || "")}`;
+    }
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.remove("hidden");
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => el.classList.add("hidden"), 3000);
+    }
+    function closeModal(id) { document.getElementById(id).classList.add("hidden"); }
+    function lsGet(k, fallback = null) {
+      try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : fallback; } catch { return fallback; }
+    }
+    function lsSet(k, v) {
+      try { localStorage.setItem(k, JSON.stringify(v)); } catch {}
+    }
+
+    function todayChile() {
+      return new Intl.DateTimeFormat("en-CA", { timeZone: TZ, year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
+    }
+    function nowMinsChile() {
+      const parts = new Intl.DateTimeFormat("en-GB", { timeZone: TZ, hour: "2-digit", minute: "2-digit", hour12: false }).formatToParts(new Date());
+      let h = parseInt(parts.find(p => p.type === "hour").value, 10);
+      if (h === 24) h = 0;
+      const m = parseInt(parts.find(p => p.type === "minute").value, 10);
+      return h * 60 + m;
+    }
+    function parseISO(iso) {
+      const [y, m, d] = iso.split("-").map(Number);
+      return { y, m, d };
+    }
+    function addDays(iso, n) {
+      const { y, m, d } = parseISO(iso);
+      const dt = new Date(Date.UTC(y, m - 1, d + n));
+      return `${dt.getUTCFullYear()}-${String(dt.getUTCMonth() + 1).padStart(2, "0")}-${String(dt.getUTCDate()).padStart(2, "0")}`;
+    }
+    function dayOfWeek(iso) {
+      const { y, m, d } = parseISO(iso);
+      return new Date(Date.UTC(y, m - 1, d)).getUTCDay();
+    }
+    function formatDateHuman(iso) {
+      if (!iso) return "";
+      const { m, d } = parseISO(iso);
+      return `${DAYS_ES[dayOfWeek(iso)]} ${d} ${MONTHS_SHORT[m - 1]}`;
+    }
+    function toMins(hhmm) {
+      if (!hhmm || !hhmm.includes(":")) return null;
+      const [h, m] = hhmm.split(":").map(Number);
+      return h * 60 + m;
+    }
+    function fromMins(m) {
+      return `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
+    }
+    function mergeSettings(raw) {
+      const out = deepClone(DEFAULT_SETTINGS);
+      if (!raw || typeof raw !== "object") return out;
+      Object.assign(out, {
+        banner: raw.banner ?? out.banner,
+        address: raw.address ?? out.address,
+        whatsapp: raw.whatsapp ?? out.whatsapp,
+        pin: raw.pin ?? out.pin,
+        noticeMin: Number(raw.noticeMin ?? out.noticeMin),
+        toleranceMin: Number(raw.toleranceMin ?? out.toleranceMin),
+      });
+      if (raw.prices) out.prices = { ...out.prices, ...raw.prices };
+      if (raw.bank) out.bank = { ...out.bank, ...raw.bank };
+      if (raw.schedule) {
+        out.schedule.slotMin = Number(raw.schedule.slotMin || out.schedule.slotMin);
+        if (raw.schedule.week) {
+          for (let i = 0; i < 7; i++) {
+            if (raw.schedule.week[i]) out.schedule.week[i] = { ...out.schedule.week[i], ...raw.schedule.week[i] };
+          }
+        }
+        out.schedule.exceptions = raw.schedule.exceptions || {};
+      }
+      return out;
+    }
+
+    function normalizeSupabaseUrl(raw) {
+      return String(raw || "").trim().replace(/\/rest\/v1\/?$/i, "").replace(/\/+$/, "");
+    }
+    function getSupabaseCreds() {
+      const lsUrl = lsGet("layen_sb_url", "");
+      const lsKey = lsGet("layen_sb_key", "");
+      return {
+        url: normalizeSupabaseUrl(lsUrl || DEFAULT_SUPABASE_URL || ""),
+        key: (lsKey || DEFAULT_SUPABASE_KEY || "").trim(),
+      };
+    }
+
+    function setSyncBadge(online, label) {
+      state.isOnline = online;
+      const cls = online ? "bg-emerald-400" : "bg-amber-400";
+      for (const id of ["public-sync-dot", "admin-sync-dot"]) {
+        const d = document.getElementById(id);
+        if (d) d.className = `w-2 h-2 rounded-full ${cls}`;
+      }
+      for (const id of ["public-sync-text", "admin-sync-text"]) {
+        const t = document.getElementById(id);
+        if (t) t.textContent = label;
+      }
+    }
+
+    function loadLocalData() {
+      state.settings = mergeSettings(lsGet("layen_settings", null));
+      state.bookings = lsGet("layen_bookings", []);
+      state.blocks = lsGet("layen_blocks", []);
+      state.packs = lsGet("layen_packs", []);
+    }
+    function persistLocal() {
+      lsSet("layen_settings", state.settings);
+      lsSet("layen_bookings", state.bookings);
+      lsSet("layen_blocks", state.blocks);
+      lsSet("layen_packs", state.packs);
+    }
+
+    async function initSupabase() {
+      loadLocalData();
+      const { url, key } = getSupabaseCreds();
+      if (!url || !key || !window.supabase) {
+        setSyncBadge(false, "Modo local (conecta Supabase)");
+        return;
+      }
+      try {
+        if (state.realtimeChannel) {
+          try { await state.supabase.removeChannel(state.realtimeChannel); } catch {}
+        }
+        state.supabase = window.supabase.createClient(url, key);
+        const ok = await fetchFromSupabase();
+        if (ok) {
+          setSyncBadge(true, "En vivo · sincronizado");
+          subscribeRealtime();
+        } else {
+          setSyncBadge(false, "Error Supabase (revisa SQL/keys)");
+        }
+      } catch (e) {
+        console.error(e);
+        setSyncBadge(false, "Sin conexión Supabase");
+      }
+    }
+
+    async function fetchFromSupabase() {
+      if (!state.supabase) return false;
+      const [sRes, bRes, blkRes, pRes] = await Promise.all([
+        state.supabase.from("layen_settings").select("*").eq("id", "main").maybeSingle(),
+        state.supabase.from("layen_bookings").select("*").order("fecha", { ascending: true }).order("hora", { ascending: true }),
+        state.supabase.from("layen_blocks").select("*"),
+        state.supabase.from("layen_packs").select("*").order("created_at", { ascending: false }),
+      ]);
+      if (sRes.error || bRes.error || blkRes.error || pRes.error) {
+        console.warn("Supabase read error:", sRes.error || bRes.error || blkRes.error || pRes.error);
+        return false;
+      }
+      if (sRes.data && sRes.data.data) state.settings = mergeSettings(sRes.data.data);
+      state.bookings = bRes.data || [];
+      state.blocks = blkRes.data || [];
+      state.packs = pRes.data || [];
+      persistLocal();
+      return true;
+    }
+
+    function subscribeRealtime() {
+      if (!state.supabase) return;
+      state.realtimeChannel = state.supabase
+        .channel("layen-live")
+        .on("postgres_changes", { event: "*", schema: "public", table: "layen_settings" }, () => refreshAll(true))
+        .on("postgres_changes", { event: "*", schema: "public", table: "layen_bookings" }, () => refreshAll(true))
+        .on("postgres_changes", { event: "*", schema: "public", table: "layen_blocks" }, () => refreshAll(true))
+        .on("postgres_changes", { event: "*", schema: "public", table: "layen_packs" }, () => refreshAll(true))
+        .subscribe();
+    }
+
+    async function refreshAll(silent = false) {
+      if (state.supabase) {
+        const ok = await fetchFromSupabase();
+        if (ok) {
+          setSyncBadge(true, "En vivo · sincronizado");
+          if (!silent) showToast("Agenda actualizada");
+        }
+      }
+      renderPublicUI();
+      if (!document.getElementById("admin-view").classList.contains("hidden")) {
+        renderAdminAll();
+      }
+    }
+
+    async function saveSettingsCloud() {
+      persistLocal();
+      if (state.supabase) {
+        const { error } = await state.supabase.from("layen_settings").upsert({
+          id: "main",
+          data: state.settings,
+          updated_at: new Date().toISOString(),
+        });
+        if (error) { showToast("Guardado local (error nube)"); console.error(error); return false; }
+      }
+      return true;
+    }
+
+    function generateSlots(iso) {
+      const sch = state.settings.schedule;
+      const slotMin = Number(sch.slotMin || 45);
+      const exc = sch.exceptions?.[iso];
+
+      if (exc && exc.closed) return [];
+
+      const dow = dayOfWeek(iso);
+      const dayCfg = sch.week[dow] || { open: false };
+
+      const hasExcWindow = !!(exc && exc.open && exc.close);
+      const isOpen = exc ? (hasExcWindow ? true : !!dayCfg.open) : !!dayCfg.open;
+      const startStr = (exc && exc.open) ? exc.open : dayCfg.start;
+      const endStr = (exc && exc.close) ? exc.close : dayCfg.end;
+      const extras = (exc && Array.isArray(exc.extraSlots)) ? exc.extraSlots : [];
+
+      const slots = new Set();
+      if (isOpen && startStr && endStr) {
+        const startM = toMins(startStr);
+        const endM = toMins(endStr);
+        const brkOn = !exc && dayCfg.breakOn;
+        const brkS = brkOn ? toMins(dayCfg.breakStart) : null;
+        const brkE = brkOn ? toMins(dayCfg.breakEnd) : null;
+
+        for (let t = startM; t + slotMin <= endM; t += slotMin) {
+          if (brkOn && brkS !== null && brkE !== null && t < brkE && t + slotMin > brkS) continue;
+          slots.add(fromMins(t));
+        }
+      }
+      extras.forEach(s => { if (s && s.includes(":")) slots.add(s); });
+      return Array.from(slots).sort();
+    }
+
+    function getBookingAt(iso, hora) {
+      return state.bookings.find(b => b.fecha === iso && b.hora === hora && ACTIVE_STATES.includes(b.estado));
+    }
+    function getBlockAt(iso, hora) {
+      return state.blocks.find(blk => blk.fecha === iso && blk.hora === hora);
+    }
+    function isSlotTooSoon(iso, hora) {
+      const today = todayChile();
+      if (iso < today) return true;
+      if (iso > today) return false;
+      const notice = Number(state.settings.noticeMin ?? 60);
+      return toMins(hora) < (nowMinsChile() + notice);
+    }
+    function getAvailableSlots(iso) {
+      return generateSlots(iso).filter(h => !getBookingAt(iso, h) && !getBlockAt(iso, h) && !isSlotTooSoon(iso, h));
+    }
+
+    function getAddonsCatalog() {
+      const p = state.settings.prices;
+      return [
+        { key: "mascarilla", label: "Mascarilla puntos negros", price: Number(p.mascarilla || 1000) },
+        { key: "barba", label: "Barba", price: Number(p.barba || 2000) },
+        { key: "linea", label: "Línea", price: Number(p.linea || 1000) },
+        { key: "diseno", label: "Diseño", price: Number(p.diseno || 2000) },
+      ];
+    }
+    function calcTotals() {
+      const p = state.settings.prices;
+      let base = state.mode === "domicilio" ? Number(p.domicilio) : state.mode === "pack" ? Number(p.pack) : Number(p.corte);
+      const addonsMap = Object.fromEntries(getAddonsCatalog().map(a => [a.key, a]));
+      const extrasSum = state.extras.reduce((acc, k) => acc + (addonsMap[k]?.price || 0), 0);
+      const total = base + extrasSum;
+      const abono = Math.min(Number(p.abono || 3000), total);
+      return { base, extrasSum, total, abono, rest: Math.max(0, total - abono) };
+    }
+
+    function renderPublicUI() {
+      const s = state.settings;
+      const p = s.prices;
+      const wa = cleanPhone(s.whatsapp);
+      const waDisplay = wa.startsWith("569") && wa.length === 11
+        ? `+56 9 ${wa.slice(3, 7)} ${wa.slice(7)}`
+        : `+${wa}`;
+      const noticeText = s.noticeMin >= 60 ? `${Math.round((s.noticeMin / 60) * 10) / 10} hr antes` : `${s.noticeMin} min antes`;
+
+      document.getElementById("top-banner").textContent = s.banner;
+      document.getElementById("nav-addr").textContent = s.address;
+      document.getElementById("hero-addr").textContent = s.address;
+      document.getElementById("card-addr").textContent = s.address;
+      document.getElementById("studio-addr").textContent = s.address;
+      document.getElementById("foot-addr").textContent = s.address;
+      document.getElementById("studio-wa").textContent = waDisplay;
+      document.getElementById("hero-dur").textContent = `${s.schedule.slotMin} min`;
+      document.getElementById("card-dur").textContent = `${s.schedule.slotMin} min`;
+      document.getElementById("hero-abono").textContent = clp(p.abono);
+      document.getElementById("hero-notice").textContent = noticeText;
+      document.getElementById("hero-tol").textContent = `${s.toleranceMin} min`;
+
+      document.getElementById("hero-wa-btn").href = waUrl(s.whatsapp, "Hola! Quiero consultar por un corte en Layen Barber Studio.");
+      document.getElementById("foot-wa").href = waUrl(s.whatsapp, "Hola! Te escribo desde la web de Layen Barber Studio.");
+
+      document.getElementById("price-corte").textContent = clp(p.corte);
+      document.getElementById("price-dom").textContent = clp(p.domicilio);
+      document.getElementById("price-pack").textContent = clp(p.pack);
+      document.getElementById("price-pack-old").textContent = clp(p.corte * 5);
+      document.getElementById("price-pack-unit").textContent = `${clp(Math.round(p.pack / 5))} c/u`;
+
+      document.getElementById("mb-estudio").textContent = clp(p.corte);
+      document.getElementById("mb-estudio-sub").textContent = `${s.address} · ${s.schedule.slotMin} min`;
+      document.getElementById("mb-dom").textContent = clp(p.domicilio);
+      document.getElementById("mb-pack").textContent = clp(p.pack);
+
+      const catalog = getAddonsCatalog();
+      document.getElementById("addons-display").innerHTML = catalog.map(a => `
+        <div class="rounded-xl bg-black/40 border border-white/10 p-3 flex items-center justify-between gap-2">
+          <span class="text-xs sm:text-sm text-zinc-200">${esc(a.label)}</span>
+          <span class="text-xs sm:text-sm font-bold text-gold shrink-0">+${clp(a.price)}</span>
+        </div>
+      `).join("");
+
+      document.querySelectorAll(".mode-btn").forEach(btn => {
+        const active = btn.dataset.mode === state.mode;
+        btn.className = `mode-btn text-left p-3.5 rounded-xl border transition ${
+          active ? "bg-gold/15 border-gold shadow-inner" : "bg-black/40 border-white/10 hover:border-white/25"
+        }`;
+      });
+      document.getElementById("btn-pack-only").classList.toggle("hidden", state.mode !== "pack");
+      document.getElementById("notes-label").textContent =
+        state.mode === "domicilio" ? "Dirección para domicilio *" : "Estilo / Notas (opcional)";
+      document.getElementById("cust-notes").required = state.mode === "domicilio";
+
+      document.getElementById("addons-picker").innerHTML = catalog.map(a => {
+        const checked = state.extras.includes(a.key);
+        return `
+          <button type="button" onclick="toggleExtra('${a.key}')" class="p-3 rounded-xl border text-left transition ${
+            checked ? "bg-gold/20 border-gold text-white" : "bg-black/40 border-white/10 text-zinc-300 hover:border-white/25"
+          }">
+            <div class="flex items-center justify-between gap-1">
+              <span class="text-xs font-semibold">+${clp(a.price)}</span>
+              <span class="w-4 h-4 rounded flex items-center justify-center text-[10px] ${checked ? "bg-gold text-obsidian font-bold" : "border border-white/25"}">${checked ? "✓" : ""}</span>
+            </div>
+            <div class="text-xs mt-1 leading-snug">${esc(a.label)}</div>
+          </button>
+        `;
+      }).join("");
+
+      const t = calcTotals();
+      document.getElementById("sum-total").textContent = clp(t.total);
+      document.getElementById("sum-abono").textContent = clp(t.abono);
+      document.getElementById("sum-rest").textContent = clp(t.rest);
+      document.getElementById("sum-rules").textContent =
+        `Reglas: abono de ${clp(t.abono)} para asegurar tu hora · avisar ${noticeText} · tolerancia máxima de ${s.toleranceMin} min por atraso.`;
+
+      renderDateStrip();
+      renderSlotsGrid();
+      renderGallery();
+    }
+
+    function selectMode(mode, scroll) {
+      state.mode = mode;
+      renderPublicUI();
+      if (scroll) document.getElementById("reservar").scrollIntoView({ behavior: "smooth" });
+    }
+    function toggleExtra(key) {
+      const idx = state.extras.indexOf(key);
+      if (idx >= 0) state.extras.splice(idx, 1);
+      else state.extras.push(key);
+      renderPublicUI();
+    }
+    function pickStyle(note) {
+      document.getElementById("cust-notes").value = note;
+      document.getElementById("reservar").scrollIntoView({ behavior: "smooth" });
+      showToast("Estilo agregado a tu nota de reserva");
+    }
+    function orderPackWhatsapp() {
+      const p = state.settings.prices;
+      const msg = `Hola! Quiero adquirir la promo Pack 5 Cortes x ${clp(p.pack)} en Layen Barber Studio. ¿Cómo coordinamos el pago?`;
+      window.open(waUrl(state.settings.whatsapp, msg), "_blank");
+    }
+
+    function renderDateStrip() {
+      const today = todayChile();
+      if (!state.selectedDate) state.selectedDate = today;
+      document.getElementById("custom-date-picker").min = today;
+      document.getElementById("custom-date-picker").value = state.selectedDate;
+
+      const peakDates = new Set(["2026-12-22", "2026-12-23", "2026-12-24", "2026-12-29", "2026-12-30", "2026-12-31"]);
+      let html = "";
+      for (let i = 0; i < 14; i++) {
+        const iso = addDays(today, i);
+        const { m, d } = parseISO(iso);
+        const avail = getAvailableSlots(iso).length;
+        const active = iso === state.selectedDate;
+        const isPeak = peakDates.has(iso);
+        const label = i === 0 ? "Hoy" : i === 1 ? "Mañ." : DAYS_SHORT[dayOfWeek(iso)];
+        const dot = avail === 0 ? "bg-zinc-600" : avail <= 3 ? "bg-amber-400" : "bg-emerald-400";
+        html += `
+          <button type="button" onclick="pickDate('${iso}')" class="shrink-0 w-[68px] py-2.5 px-1.5 rounded-xl border text-center transition ${
+            active ? "bg-gold text-obsidian border-gold shadow-lg shadow-gold/15" : "bg-black/40 border-white/10 text-zinc-200 hover:border-gold/40"
+          }">
+            <div class="text-[10px] uppercase font-semibold ${active ? "text-obsidian/80" : "text-zinc-400"}">${label}</div>
+            <div class="text-lg font-bold leading-tight">${d}</div>
+            <div class="text-[10px] ${active ? "text-obsidian/80" : "text-zinc-400"}">${MONTHS_SHORT[m - 1]}</div>
+            <div class="flex items-center justify-center gap-1 mt-1">
+              <span class="w-1.5 h-1.5 rounded-full ${active ? "bg-obsidian" : dot}"></span>
+              <span class="text-[9px] font-semibold">${avail === 0 ? "Lleno" : avail + " h."}</span>
+            </div>
+            ${isPeak ? `<div class="text-[8px] font-bold mt-0.5 uppercase ${active ? "text-obsidian" : "text-gold"}">Peak</div>` : ""}
+          </button>
+        `;
+      }
+      document.getElementById("date-strip").innerHTML = html;
+    }
+
+    function pickDate(iso) {
+      state.selectedDate = iso;
+      state.selectedSlot = "";
+      renderDateStrip();
+      renderSlotsGrid();
+    }
+
+    function renderSlotsGrid() {
+      const iso = state.selectedDate || todayChile();
+      const all = generateSlots(iso);
+      const avail = getAvailableSlots(iso);
+      document.getElementById("selected-date-label").textContent = formatDateHuman(iso);
+      document.getElementById("slots-count-label").textContent =
+        all.length === 0 ? "Día cerrado" : `${avail.length} bloque(s) disponible(s)`;
+
+      const grid = document.getElementById("slots-grid");
+      if (all.length === 0) {
+        grid.innerHTML = `<div class="col-span-full py-6 text-center text-sm text-zinc-400 rounded-xl bg-black/30 border border-white/5">No hay atención este día. Prueba otra fecha.</div>`;
+        return;
+      }
+
+      grid.innerHTML = all.map(h => {
+        const occupied = !!getBookingAt(iso, h) || !!getBlockAt(iso, h);
+        const tooSoon = isSlotTooSoon(iso, h);
+        const disabled = occupied || tooSoon;
+        const selected = state.selectedSlot === h && !disabled;
+        return `
+          <button type="button" ${disabled ? "disabled" : ""} onclick="pickSlot('${h}')" class="py-2.5 rounded-xl border text-sm font-semibold transition ${
+            selected
+              ? "bg-gold text-obsidian border-gold shadow-md shadow-gold/20"
+              : disabled
+                ? "bg-white/[0.02] border-white/5 text-zinc-600 line-through cursor-not-allowed"
+                : "bg-black/45 border-white/15 text-white hover:border-gold hover:text-goldlight"
+          }">
+            ${h}
+          </button>
+        `;
+      }).join("");
+    }
+
+    function pickSlot(h) {
+      state.selectedSlot = h;
+      renderSlotsGrid();
+    }
+
+    document.getElementById("custom-date-picker").addEventListener("change", e => {
+      if (e.target.value) pickDate(e.target.value);
+    });
+
+    document.getElementById("booking-form").addEventListener("submit", async e => {
+      e.preventDefault();
+      if (!state.selectedSlot) {
+        showToast("Elige un bloque horario disponible");
+        document.getElementById("slots-grid").scrollIntoView({ behavior: "smooth", block: "center" });
+        return;
+      }
+      const name = document.getElementById("cust-name").value.trim();
+      const phone = document.getElementById("cust-phone").value.trim();
+      const pay = document.getElementById("cust-pay").value;
+      const notes = document.getElementById("cust-notes").value.trim();
+      if (!name || !phone) { showToast("Completa tu nombre y WhatsApp"); return; }
+
+      const btn = document.getElementById("btn-submit-booking");
+      btn.disabled = true;
+      btn.textContent = "Reservando…";
+
+      try {
+        if (state.supabase) await fetchFromSupabase();
+        if (getBookingAt(state.selectedDate, state.selectedSlot) || getBlockAt(state.selectedDate, state.selectedSlot) || isSlotTooSoon(state.selectedDate, state.selectedSlot)) {
+          showToast("Ese horario ya no está disponible. Elige otro.");
+          state.selectedSlot = "";
+          renderPublicUI();
+          return;
+        }
+
+        const t = calcTotals();
+        const catalog = getAddonsCatalog();
+        const extraLabels = state.extras.map(k => catalog.find(a => a.key === k)?.label).filter(Boolean);
+        const modeLabel = state.mode === "domicilio" ? "Corte a domicilio" : state.mode === "pack" ? "Pack 5 Cortes (1° sesión)" : "Corte en estudio";
+        const booking = {
+          id: "LB-" + Math.random().toString(36).slice(2, 7).toUpperCase(),
+          fecha: state.selectedDate,
+          hora: state.selectedSlot,
+          modalidad: state.mode,
+          servicio: modeLabel,
+          extras: extraLabels,
+          total: t.total,
+          abono: t.abono,
+          cliente_nombre: name,
+          cliente_tel: phone,
+          pago: pay,
+          notas: notes,
+          estado: "pendiente",
+          created_at: new Date().toISOString(),
+        };
+
+        if (state.supabase) {
+          const { error } = await state.supabase.from("layen_bookings").insert(booking);
+          if (error) {
+            if (error.code === "23505") {
+              showToast("Otro cliente acaba de tomar esa hora. Elige otro bloque.");
+              await fetchFromSupabase();
+              state.selectedSlot = "";
+              renderPublicUI();
+              return;
+            }
+            console.error(error);
+            showToast("Error guardando en la nube. Intenta por WhatsApp.");
+            return;
+          }
+        }
+        state.bookings.push(booking);
+        persistLocal();
+        openConfirmModal(booking, t);
+        state.selectedSlot = "";
+        state.extras = [];
+        document.getElementById("cust-notes").value = "";
+        renderPublicUI();
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Confirmar reserva";
+      }
+    });
+
+    function openConfirmModal(b, t) {
+      const extrasStr = b.extras.length ? b.extras.join(", ") : "Ninguno";
+      document.getElementById("confirm-details").innerHTML = `
+        <div class="flex justify-between"><span class="text-zinc-400">Código</span><strong class="text-gold">${esc(b.id)}</strong></div>
+        <div class="flex justify-between"><span class="text-zinc-400">Fecha</span><strong class="text-white">${esc(formatDateHuman(b.fecha))} · ${esc(b.hora)}</strong></div>
+        <div class="flex justify-between"><span class="text-zinc-400">Servicio</span><strong class="text-white text-right">${esc(b.servicio)}</strong></div>
+        <div class="flex justify-between"><span class="text-zinc-400">Extras</span><span class="text-zinc-200 text-right">${esc(extrasStr)}</span></div>
+        <div class="flex justify-between pt-2 border-t border-white/10"><span class="text-zinc-400">Total</span><strong class="text-white">${clp(b.total)}</strong></div>
+        <div class="flex justify-between"><span class="text-zinc-400">Abono ahora</span><strong class="text-gold">${clp(b.abono)}</strong></div>
+        <div class="flex justify-between"><span class="text-zinc-400">Saldo ese día (${esc(b.pago)})</span><strong class="text-emerald-400">${clp(t.rest)}</strong></div>
+      `;
+
+      const bk = state.settings.bank || {};
+      const bankBox = document.getElementById("confirm-bank-box");
+      if (bk.banco || bk.numero || bk.rut) {
+        const lines = [
+          bk.nombre && `Nombre: ${bk.nombre}`,
+          bk.rut && `RUT: ${bk.rut}`,
+          bk.banco && `Banco: ${bk.banco}`,
+          bk.tipo && `Tipo: ${bk.tipo}`,
+          bk.numero && `Cuenta: ${bk.numero}`,
+          bk.email && `Correo: ${bk.email}`,
+        ].filter(Boolean);
+        state.lastBankText = lines.join("\n");
+        document.getElementById("confirm-bank-text").innerHTML = lines.map(l => `<div>${esc(l)}</div>`).join("");
+        bankBox.classList.remove("hidden");
+      } else {
+        bankBox.classList.add("hidden");
+      }
+
+      const waMsg = [
+        `Hola! Reservé en *Layen Barber Studio*`,
+        `Código: ${b.id}`,
+        `Fecha: ${formatDateHuman(b.fecha)} a las ${b.hora}`,
+        `Servicio: ${b.servicio}`,
+        b.extras.length ? `Extras: ${b.extras.join(", ")}` : null,
+        `Cliente: ${b.cliente_nombre} (${b.cliente_tel})`,
+        `Total: ${clp(b.total)} | Abono: ${clp(b.abono)} | Saldo (${b.pago}): ${clp(t.rest)}`,
+        b.notas ? `Nota: ${b.notas}` : null,
+        ``,
+        `Adjunto/coordino el abono de ${clp(b.abono)} para confirmar mi hora.`,
+      ].filter(Boolean).join("\n");
+
+      document.getElementById("confirm-wa-link").href = waUrl(state.settings.whatsapp, waMsg);
+      document.getElementById("confirm-modal").classList.remove("hidden");
+    }
+
+    function copyBankData() {
+      if (!state.lastBankText) return;
+      navigator.clipboard?.writeText(state.lastBankText).then(() => showToast("Datos bancarios copiados")).catch(() => showToast("Copia los datos manualmente"));
+    }
+
+    function renderGallery() {
+      document.querySelectorAll(".gal-filter").forEach(btn => {
+        const active = btn.dataset.cat === state.galleryFilter;
+        btn.className = `gal-filter px-3 py-1.5 rounded-full text-xs font-semibold transition ${
+          active ? "bg-gold text-obsidian" : "bg-white/5 border border-white/10 text-zinc-300 hover:border-gold/40"
+        }`;
+        btn.onclick = () => { state.galleryFilter = btn.dataset.cat; renderGallery(); };
+      });
+
+      const items = DEFAULT_GALLERY.filter(g => state.galleryFilter === "todos" || g.cats.includes(state.galleryFilter));
+      document.getElementById("gallery-grid").innerHTML = items.map(g => `
+        <button type="button" onclick="openLightbox(${DEFAULT_GALLERY.indexOf(g)})" class="group relative aspect-[3/4] rounded-2xl overflow-hidden bg-zinc-950 border ${g.featured ? "border-gold/60" : "border-white/10"} text-left hover:border-gold transition">
+          <img src="${esc(g.src)}" alt="${esc(g.title)}" loading="lazy" class="w-full h-full object-cover object-top group-hover:scale-105 transition duration-500"
+               onerror="this.classList.add('hidden'); this.nextElementSibling.classList.remove('hidden');" />
+          <div class="hidden absolute inset-0 flex flex-col items-center justify-center p-3 text-center bg-gradient-to-b from-slatewall to-obsidian">
+            <span class="font-serifbrand text-3xl font-bold"><span class="text-white">L</span><span class="text-gold">B</span></span>
+            <span class="text-[10px] text-zinc-400 mt-1 break-all">${esc(g.src)}</span>
+          </div>
+          <div class="absolute inset-x-0 bottom-0 p-3 pt-10 bg-gradient-to-t from-black/95 via-black/55 to-transparent">
+            <span class="inline-block px-2 py-0.5 rounded-full text-[9px] font-bold uppercase tracking-wider ${g.featured ? "bg-gold text-obsidian" : "bg-white/15 text-goldlight"}">${esc(g.badge)}</span>
+            <div class="font-serifbrand text-lg text-white font-semibold leading-tight mt-0.5">${esc(g.title)}</div>
+          </div>
+        </button>
+      `).join("");
+    }
+
+    function openLightbox(idx) {
+      const g = DEFAULT_GALLERY[idx];
+      if (!g) return;
+      document.getElementById("lb-img").src = g.src;
+      document.getElementById("lb-badge").textContent = g.badge;
+      document.getElementById("lb-title").textContent = g.title;
+      document.getElementById("lb-desc").textContent = g.desc;
+      document.getElementById("lb-pick-btn").onclick = () => {
+        closeModal("lightbox-modal");
+        pickStyle(`Quiero estilo: ${g.title}`);
+      };
+      document.getElementById("lightbox-modal").classList.remove("hidden");
+    }
+
+    function openAdminGate() {
+      document.getElementById("pin-error").classList.add("hidden");
+      document.getElementById("pin-input").value = "";
+      document.getElementById("pin-modal").classList.remove("hidden");
+      setTimeout(() => document.getElementById("pin-input").focus(), 100);
+    }
+
+    function verifyPin(e) {
+      e.preventDefault();
+      const val = document.getElementById("pin-input").value.trim();
+      if (val === String(state.settings.pin || "1234")) {
+        closeModal("pin-modal");
+        sessionStorage.setItem("layen_admin_auth", "1");
+        enterAdmin();
+      } else {
+        document.getElementById("pin-error").classList.remove("hidden");
+      }
+    }
+
+    function enterAdmin() {
+      document.getElementById("public-view").classList.add("hidden");
+      document.getElementById("admin-view").classList.remove("hidden");
+      if (!state.adminDate) state.adminDate = todayChile();
+      document.getElementById("admin-date").value = state.adminDate;
+      switchAdminTab(state.adminTab);
+      window.scrollTo(0, 0);
+    }
+    function exitAdmin() {
+      stopVoice();
+      document.getElementById("admin-view").classList.add("hidden");
+      document.getElementById("public-view").classList.remove("hidden");
+      renderPublicUI();
+      window.scrollTo(0, 0);
+    }
+
+    function switchAdminTab(tab) {
+      state.adminTab = tab;
+      document.querySelectorAll(".admin-tab").forEach(btn => {
+        const active = btn.dataset.tab === tab;
+        btn.className = `admin-tab px-4 py-2.5 text-xs font-semibold whitespace-nowrap border-b-2 transition ${
+          active ? "border-gold text-gold" : "border-transparent text-zinc-400 hover:text-white"
+        }`;
+      });
+      ["agenda", "horario", "packs", "ajustes"].forEach(t => {
+        document.getElementById(`tab-${t}`).classList.toggle("hidden", t !== tab);
+      });
+      renderAdminAll();
+    }
+
+    function renderAdminAll() {
+      if (state.adminTab === "agenda") renderAdminAgenda();
+      if (state.adminTab === "horario") renderHorarioEditor();
+      if (state.adminTab === "packs") renderPacksList();
+      if (state.adminTab === "ajustes") loadSettingsForm();
+    }
+
+    function setAdminDate(iso) {
+      state.pendingOnly = false;
+      state.adminDate = iso;
+      document.getElementById("admin-date").value = iso;
+      renderAdminAgenda();
+    }
+    function togglePendingView() {
+      state.pendingOnly = !state.pendingOnly;
+      renderAdminAgenda();
+    }
+
+    function renderAdminAgenda() {
+      const iso = state.adminDate || todayChile();
+      const pendingBtn = document.getElementById("btn-pending-filter");
+      pendingBtn.className = `px-3 py-1.5 rounded-lg text-xs font-semibold border ${
+        state.pendingOnly ? "bg-amber-400 text-black border-amber-400" : "bg-amber-500/15 border-amber-500/40 text-amber-300"
+      }`;
+      const totalPending = state.bookings.filter(b => b.estado === "pendiente").length;
+      pendingBtn.textContent = `Pendientes (${totalPending})`;
+
+      const dayBookings = state.bookings.filter(b => b.fecha === iso && b.estado !== "cancelado" && b.estado !== "no_show");
+      const confirmed = dayBookings.filter(b => b.estado === "confirmado" || b.estado === "completado").length;
+      const pend = dayBookings.filter(b => b.estado === "pendiente").length;
+      const estIncome = dayBookings.reduce((a, b) => a + Number(b.total || 0), 0);
+
+      document.getElementById("admin-kpis").innerHTML = `
+        <div class="glass-card rounded-xl p-3"><div class="text-[10px] text-zinc-400 uppercase">Turnos ${esc(iso.slice(5))}</div><div class="text-2xl font-bold text-white">${dayBookings.length}</div></div>
+        <div class="glass-card rounded-xl p-3"><div class="text-[10px] text-zinc-400 uppercase">Confirmados</div><div class="text-2xl font-bold text-emerald-400">${confirmed}</div></div>
+        <div class="glass-card rounded-xl p-3"><div class="text-[10px] text-zinc-400 uppercase">Pend. abono</div><div class="text-2xl font-bold text-amber-300">${pend}</div></div>
+        <div class="glass-card rounded-xl p-3"><div class="text-[10px] text-zinc-400 uppercase">Estimado día</div><div class="text-xl font-bold text-gold">${clp(estIncome)}</div></div>
+      `;
+
+      const list = document.getElementById("admin-slots-list");
+
+      if (state.pendingOnly) {
+        const pendList = state.bookings.filter(b => b.estado === "pendiente").sort((a, b) => (a.fecha + a.hora).localeCompare(b.fecha + b.hora));
+        if (!pendList.length) {
+          list.innerHTML = `<div class="glass-card rounded-2xl p-6 text-center text-sm text-zinc-400">Sin reservas pendientes de abono.</div>`;
+          return;
+        }
+        list.innerHTML = pendList.map(b => renderBookingCard(b)).join("");
+        return;
+      }
+
+      const slots = generateSlots(iso);
+      const extraBooked = dayBookings.map(b => b.hora).filter(h => !slots.includes(h));
+      const allHours = Array.from(new Set([...slots, ...extraBooked])).sort();
+
+      if (!allHours.length) {
+        list.innerHTML = `<div class="glass-card rounded-2xl p-6 text-center text-sm text-zinc-400">Día marcado como cerrado. Puedes abrirlo o agregar horas extra en <strong>Mi Horario</strong>.</div>`;
+        return;
+      }
+
+      list.innerHTML = allHours.map(h => {
+        const b = getBookingAt(iso, h);
+        const blk = getBlockAt(iso, h);
+        if (b) return renderBookingCard(b);
+        if (blk) {
+          return `
+            <div class="rounded-2xl bg-rose-950/25 border border-rose-500/30 p-3.5 flex items-center justify-between gap-3">
+              <div class="flex items-center gap-3">
+                <span class="font-bold text-sm text-rose-300 tabular-nums">${h}</span>
+                <span class="text-xs text-rose-200">${esc(blk.motivo || "Bloqueado")}</span>
+              </div>
+              <button type="button" onclick="unblockSlot('${iso}','${h}')" class="px-3 py-1.5 rounded-lg bg-white/10 text-xs font-semibold text-white hover:bg-white/20">Desbloquear</button>
+            </div>
+          `;
+        }
+        return `
+          <div class="rounded-2xl bg-black/35 border border-white/10 p-3 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <span class="font-bold text-sm text-emerald-400 tabular-nums">${h}</span>
+              <span class="text-xs text-zinc-400">Disponible</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="openManualModal('${iso}','${h}','cita')" class="px-2.5 py-1.5 rounded-lg bg-white/5 border border-white/10 text-xs text-zinc-200 hover:border-gold">+ Cita</button>
+              <button type="button" onclick="blockSlot('${iso}','${h}','Bloqueado')" class="px-2.5 py-1.5 rounded-lg bg-rose-500/15 border border-rose-500/30 text-xs text-rose-300 hover:bg-rose-500/25">Bloquear</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderBookingCard(b) {
+      const badgeCls =
+        b.estado === "confirmado" ? "bg-emerald-500/20 text-emerald-300 border-emerald-500/40" :
+        b.estado === "completado" ? "bg-sky-500/20 text-sky-300 border-sky-500/40" :
+        "bg-amber-500/20 text-amber-300 border-amber-500/40";
+      const badgeLbl = b.estado === "confirmado" ? "Confirmado" : b.estado === "completado" ? "Completado" : "Pend. abono";
+      const reminder = `Hola ${b.cliente_nombre}! Te recuerdo tu hora en Layen Barber Studio el ${formatDateHuman(b.fecha)} a las ${b.hora}. Dirección: ${state.settings.address}. Recuerda la tolerancia de ${state.settings.toleranceMin} min.`;
+      return `
+        <div class="glass-card rounded-2xl p-4 space-y-2.5 border ${b.estado === "pendiente" ? "border-amber-400/40" : "border-white/15"}">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="font-bold text-base text-gold tabular-nums">${esc(b.hora)}</span>
+                <span class="text-[11px] text-zinc-400">${esc(formatDateHuman(b.fecha))}</span>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold border ${badgeCls}">${badgeLbl}</span>
+              </div>
+              <div class="text-sm font-bold text-white mt-0.5">${esc(b.cliente_nombre)} <span class="text-xs font-normal text-zinc-400">· ${esc(b.cliente_tel)}</span></div>
+              <div class="text-xs text-zinc-300 mt-0.5">${esc(b.servicio)}${b.extras?.length ? ` + ${esc(b.extras.join(", "))}` : ""} · <strong class="text-gold">${clp(b.total)}</strong> (${esc(b.pago)})</div>
+              ${b.notas ? `<div class="text-[11px] text-zinc-400 italic mt-0.5">"${esc(b.notas)}"</div>` : ""}
+            </div>
+            <span class="text-[10px] text-zinc-500 shrink-0">${esc(b.id)}</span>
+          </div>
+          <div class="flex flex-wrap gap-1.5 pt-2 border-t border-white/10">
+            ${b.estado === "pendiente" ? `<button type="button" onclick="updateBookingState('${b.id}','confirmado')" class="px-2.5 py-1.5 rounded-lg bg-emerald-500 text-black text-xs font-bold hover:bg-emerald-400">Confirmar abono</button>` : ""}
+            ${b.estado !== "completado" ? `<button type="button" onclick="updateBookingState('${b.id}','completado')" class="px-2.5 py-1.5 rounded-lg bg-sky-500/20 border border-sky-400/30 text-sky-300 text-xs font-semibold">Completado</button>` : ""}
+            <a href="${waUrl(b.cliente_tel, reminder)}" target="_blank" rel="noopener" class="px-2.5 py-1.5 rounded-lg bg-white/5 border border-white/15 text-xs text-zinc-200 hover:border-gold">WhatsApp</a>
+            <button type="button" onclick="updateBookingState('${b.id}','no_show')" class="px-2.5 py-1.5 rounded-lg bg-white/5 border border-white/10 text-xs text-zinc-400 hover:text-rose-300">No llegó</button>
+            <button type="button" onclick="updateBookingState('${b.id}','cancelado')" class="px-2.5 py-1.5 rounded-lg bg-rose-500/15 border border-rose-500/30 text-xs text-rose-300 hover:bg-rose-500/25">Liberar</button>
+          </div>
+        </div>
+      `;
+    }
+
+    async function updateBookingState(id, estado) {
+      const idx = state.bookings.findIndex(b => b.id === id);
+      if (idx < 0) return;
+      state.bookings[idx].estado = estado;
+      persistLocal();
+      if (state.supabase) {
+        const { error } = await state.supabase.from("layen_bookings").update({ estado }).eq("id", id);
+        if (error) { console.error(error); showToast("Error actualizando nube"); return; }
+      }
+      showToast(estado === "cancelado" ? "Hora liberada" : estado === "no_show" ? "Marcado no llegó (hora liberada)" : `Estado: ${estado}`);
+      renderAdminAgenda();
+    }
+
+    async function blockSlot(iso, hora, motivo = "Bloqueado") {
+      const id = `${iso}__${hora}`;
+      const row = { id, fecha: iso, hora, motivo, created_at: new Date().toISOString() };
+      state.blocks = state.blocks.filter(b => b.id !== id);
+      state.blocks.push(row);
+      persistLocal();
+      if (state.supabase) {
+        const { error } = await state.supabase.from("layen_blocks").upsert(row);
+        if (error) { console.error(error); showToast("Error bloqueando en nube"); return; }
+      }
+      showToast(`Bloque ${hora} cerrado`);
+      renderAdminAgenda();
+    }
+
+    async function unblockSlot(iso, hora) {
+      const id = `${iso}__${hora}`;
+      state.blocks = state.blocks.filter(b => !(b.fecha === iso && b.hora === hora));
+      persistLocal();
+      if (state.supabase) {
+        await state.supabase.from("layen_blocks").delete().eq("id", id);
+      }
+      showToast(`Bloque ${hora} liberado`);
+      renderAdminAgenda();
+    }
+
+    function setManualType(type) {
+      state.manualType = type;
+      document.getElementById("man-cita-fields").classList.toggle("hidden", type !== "cita");
+      document.getElementById("mt-cita").className = `py-2 rounded-xl font-bold border ${type === "cita" ? "bg-gold text-obsidian border-gold" : "bg-black/40 border-white/10 text-zinc-400"}`;
+      document.getElementById("mt-bloqueo").className = `py-2 rounded-xl font-bold border ${type === "bloqueo" ? "bg-rose-500 text-white border-rose-500" : "bg-black/40 border-white/10 text-zinc-400"}`;
+    }
+    function openManualModal(iso = "", hora = "", type = "cita") {
+      document.getElementById("man-date").value = iso || state.adminDate || todayChile();
+      document.getElementById("man-time").value = hora || "12:00";
+      document.getElementById("man-name").value = "";
+      document.getElementById("man-phone").value = "";
+      document.getElementById("man-note").value = "";
+      setManualType(type);
+      document.getElementById("manual-modal").classList.remove("hidden");
+    }
+    async function submitManual(e) {
+      e.preventDefault();
+      const iso = document.getElementById("man-date").value;
+      const hora = document.getElementById("man-time").value;
+      const note = document.getElementById("man-note").value.trim();
+      if (state.manualType === "bloqueo") {
+        await blockSlot(iso, hora, note || "Bloqueado manual");
+        closeModal("manual-modal");
+        return;
+      }
+      const mode = document.getElementById("man-mode").value;
+      const p = state.settings.prices;
+      const total = mode === "domicilio" ? Number(p.domicilio) : mode === "pack" ? 0 : Number(p.corte);
+      const b = {
+        id: "LB-" + Math.random().toString(36).slice(2, 7).toUpperCase(),
+        fecha: iso,
+        hora,
+        modalidad: mode,
+        servicio: mode === "domicilio" ? "Corte a domicilio" : mode === "pack" ? "Uso Pack 5 Cortes" : "Corte en estudio",
+        extras: [],
+        total,
+        abono: mode === "pack" ? 0 : Number(p.abono),
+        cliente_nombre: document.getElementById("man-name").value.trim() || "Cliente DM/Presencial",
+        cliente_tel: document.getElementById("man-phone").value.trim() || "-",
+        pago: "Efectivo",
+        notas: note,
+        estado: document.getElementById("man-status").value,
+        created_at: new Date().toISOString(),
+      };
+      if (state.supabase) {
+        const { error } = await state.supabase.from("layen_bookings").insert(b);
+        if (error) { showToast(error.code === "23505" ? "Ya existe una cita en esa hora" : "Error al guardar"); return; }
+      }
+      state.bookings.push(b);
+      persistLocal();
+      closeModal("manual-modal");
+      showToast("Cita agregada");
+      renderAdminAgenda();
+    }
+
+    function renderHorarioEditor() {
+      const sch = state.settings.schedule;
+      document.getElementById("sch-slot-min").value = String(sch.slotMin || 45);
+      const order = [1, 2, 3, 4, 5, 6, 0];
+      document.getElementById("weekly-editor").innerHTML = order.map(d => {
+        const cfg = sch.week[d] || { open: false, start: "11:00", end: "20:00", breakOn: false, breakStart: "14:00", breakEnd: "15:00" };
+        return `
+          <div class="rounded-xl bg-black/40 border border-white/10 p-3 flex flex-col sm:flex-row sm:items-center gap-2.5">
+            <label class="flex items-center gap-2 sm:w-32 shrink-0 cursor-pointer">
+              <input type="checkbox" id="wk-open-${d}" ${cfg.open ? "checked" : ""} class="w-4 h-4 accent-amber-400" />
+              <span class="text-sm font-semibold text-white">${DAYS_ES[d]}</span>
+            </label>
+            <div class="flex flex-wrap items-center gap-2 text-xs flex-1">
+              <input type="time" id="wk-start-${d}" value="${cfg.start}" class="px-2 py-1.5 rounded-lg bg-zinc-900 border border-white/15 text-white" />
+              <span class="text-zinc-500">a</span>
+              <input type="time" id="wk-end-${d}" value="${cfg.end}" class="px-2 py-1.5 rounded-lg bg-zinc-900 border border-white/15 text-white" />
+              <label class="flex items-center gap-1.5 ml-1 text-zinc-400 cursor-pointer">
+                <input type="checkbox" id="wk-brkon-${d}" ${cfg.breakOn ? "checked" : ""} class="accent-amber-400" />
+                Colación
+              </label>
+              <input type="time" id="wk-brks-${d}" value="${cfg.breakStart || "14:00"}" class="px-2 py-1 rounded-lg bg-zinc-900 border border-white/10 text-zinc-200" />
+              <span class="text-zinc-500">-</span>
+              <input type="time" id="wk-brke-${d}" value="${cfg.breakEnd || "15:00"}" class="px-2 py-1 rounded-lg bg-zinc-900 border border-white/10 text-zinc-200" />
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      if (!document.getElementById("exc-date").value) {
+        loadExceptionDate(todayChile());
+      } else {
+        renderExcList();
+      }
+    }
+
+    async function saveWeeklySchedule() {
+      const sch = state.settings.schedule;
+      sch.slotMin = Number(document.getElementById("sch-slot-min").value || 45);
+      for (let d = 0; d < 7; d++) {
+        sch.week[d] = {
+          open: document.getElementById(`wk-open-${d}`).checked,
+          start: document.getElementById(`wk-start-${d}`).value,
+          end: document.getElementById(`wk-end-${d}`).value,
+          breakOn: document.getElementById(`wk-brkon-${d}`).checked,
+          breakStart: document.getElementById(`wk-brks-${d}`).value,
+          breakEnd: document.getElementById(`wk-brke-${d}`).value,
+        };
+      }
+      await saveSettingsCloud();
+      showToast("Horario semanal guardado");
+    }
+
+    function loadExceptionDate(iso) {
+      document.getElementById("exc-date").value = iso;
+      const exc = state.settings.schedule.exceptions?.[iso];
+      document.getElementById("exc-closed").checked = !!exc?.closed;
+      document.getElementById("exc-open").value = exc?.open || "";
+      document.getElementById("exc-close").value = exc?.close || "";
+      state.excTempExtras = exc?.extraSlots ? [...exc.extraSlots] : [];
+      toggleExcFields();
+      renderExcExtraPills();
+      renderExcList();
+    }
+    function toggleExcFields() {
+      const closed = document.getElementById("exc-closed").checked;
+      document.getElementById("exc-open-wrap").classList.toggle("opacity-40", closed);
+      document.getElementById("exc-close-wrap").classList.toggle("opacity-40", closed);
+      document.getElementById("exc-extras-wrap").classList.toggle("opacity-40", closed);
+    }
+    function addExcExtraSlot() {
+      const v = document.getElementById("exc-extra-input").value;
+      if (!v) return;
+      if (!state.excTempExtras.includes(v)) {
+        state.excTempExtras.push(v);
+        state.excTempExtras.sort();
+      }
+      renderExcExtraPills();
+    }
+    function removeExcExtraSlot(v) {
+      state.excTempExtras = state.excTempExtras.filter(x => x !== v);
+      renderExcExtraPills();
+    }
+    function renderExcExtraPills() {
+      document.getElementById("exc-extras-pills").innerHTML = state.excTempExtras.map(v => `
+        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-gold/20 border border-gold/40 text-xs text-goldlight">
+          ${v} <button type="button" onclick="removeExcExtraSlot('${v}')" class="hover:text-white">✕</button>
+        </span>
+      `).join("");
+    }
+    async function saveException() {
+      const iso = document.getElementById("exc-date").value;
+      if (!iso) { showToast("Elige una fecha"); return; }
+      const closed = document.getElementById("exc-closed").checked;
+      const open = document.getElementById("exc-open").value;
+      const close = document.getElementById("exc-close").value;
+      if (!state.settings.schedule.exceptions) state.settings.schedule.exceptions = {};
+      state.settings.schedule.exceptions[iso] = {
+        closed,
+        open: closed ? "" : open,
+        close: closed ? "" : close,
+        extraSlots: closed ? [] : [...state.excTempExtras],
+      };
+      await saveSettingsCloud();
+      renderExcList();
+      showToast(`Excepción guardada para ${formatDateHuman(iso)}`);
+    }
+    async function deleteException(iso) {
+      delete state.settings.schedule.exceptions[iso];
+      await saveSettingsCloud();
+      renderExcList();
+      showToast("Excepción eliminada");
+    }
+    function renderExcList() {
+      const excs = state.settings.schedule.exceptions || {};
+      const keys = Object.keys(excs).sort();
+      const box = document.getElementById("exc-list");
+      if (!keys.length) {
+        box.innerHTML = `<div class="text-xs text-zinc-400">Sin excepciones configuradas todavía.</div>`;
+        return;
+      }
+      box.innerHTML = keys.map(iso => {
+        const e = excs[iso];
+        const desc = e.closed
+          ? "Cerrado todo el día"
+          : `${e.open && e.close ? `${e.open}–${e.close}` : "Horario habitual"}${e.extraSlots?.length ? ` · Extra: ${e.extraSlots.join(", ")}` : ""}`;
+        return `
+          <div class="rounded-xl bg-black/40 border border-white/10 px-3 py-2 flex items-center justify-between gap-2 text-xs">
+            <div>
+              <strong class="text-gold">${formatDateHuman(iso)}</strong>
+              <span class="text-zinc-300 ml-2">${esc(desc)}</span>
+            </div>
+            <div class="flex gap-2">
+              <button type="button" onclick="loadExceptionDate('${iso}')" class="text-zinc-300 hover:text-gold">Editar</button>
+              <button type="button" onclick="deleteException('${iso}')" class="text-rose-400 hover:text-rose-300">Borrar</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    async function addPack(e) {
+      e.preventDefault();
+      const row = {
+        id: "PK-" + Math.random().toString(36).slice(2, 7).toUpperCase(),
+        cliente_nombre: document.getElementById("pack-name").value.trim(),
+        cliente_tel: document.getElementById("pack-phone").value.trim(),
+        usados: 0,
+        total: 5,
+        notas: document.getElementById("pack-notes").value.trim(),
+        created_at: new Date().toISOString(),
+      };
+      if (state.supabase) {
+        const { error } = await state.supabase.from("layen_packs").insert(row);
+        if (error) { showToast("Error guardando pack en nube"); return; }
+      }
+      state.packs.unshift(row);
+      persistLocal();
+      e.target.reset();
+      showToast("Pack 5 cortes creado");
+      renderPacksList();
+    }
+    async function updatePackCount(id, delta) {
+      const p = state.packs.find(x => x.id === id);
+      if (!p) return;
+      p.usados = Math.max(0, Math.min(p.total, p.usados + delta));
+      persistLocal();
+      if (state.supabase) await state.supabase.from("layen_packs").update({ usados: p.usados }).eq("id", id);
+      renderPacksList();
+    }
+    async function deletePack(id) {
+      if (!confirm("¿Eliminar este pack?")) return;
+      state.packs = state.packs.filter(x => x.id !== id);
+      persistLocal();
+      if (state.supabase) await state.supabase.from("layen_packs").delete().eq("id", id);
+      renderPacksList();
+    }
+    function renderPacksList() {
+      const box = document.getElementById("packs-list");
+      if (!state.packs.length) {
+        box.innerHTML = `<div class="col-span-full glass-card rounded-2xl p-6 text-center text-sm text-zinc-400">No hay packs activos registrados.</div>`;
+        return;
+      }
+      box.innerHTML = state.packs.map(p => {
+        const pct = Math.round((p.usados / p.total) * 100);
+        const waMsg = `Hola ${p.cliente_nombre}! Llevas ${p.usados}/${p.total} cortes usados de tu Pack Layen Barber Studio (te quedan ${p.total - p.usados}).`;
+        return `
+          <div class="glass-card rounded-2xl p-4 space-y-3">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <div class="font-bold text-white">${esc(p.cliente_nombre)}</div>
+                <div class="text-xs text-zinc-400">${esc(p.cliente_tel)}${p.notas ? ` · ${esc(p.notas)}` : ""}</div>
+              </div>
+              <span class="text-sm font-bold text-gold">${p.usados}/${p.total}</span>
+            </div>
+            <div class="w-full h-2 rounded-full bg-white/10 overflow-hidden">
+              <div class="h-full bg-gold transition-all" style="width:${pct}%"></div>
+            </div>
+            <div class="flex flex-wrap gap-2 text-xs">
+              <button type="button" onclick="updatePackCount('${p.id}', 1)" class="px-3 py-1.5 rounded-lg bg-gold text-obsidian font-bold">+1 usado</button>
+              <button type="button" onclick="updatePackCount('${p.id}', -1)" class="px-2.5 py-1.5 rounded-lg bg-white/5 border border-white/15">-1</button>
+              <a href="${waUrl(p.cliente_tel, waMsg)}" target="_blank" rel="noopener" class="px-2.5 py-1.5 rounded-lg bg-white/5 border border-white/15 text-zinc-200">WhatsApp</a>
+              <button type="button" onclick="deletePack('${p.id}')" class="px-2.5 py-1.5 rounded-lg text-rose-400 ml-auto">Eliminar</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function loadSettingsForm() {
+      const s = state.settings;
+      document.getElementById("set-banner").value = s.banner;
+      document.getElementById("set-addr").value = s.address;
+      document.getElementById("set-wa").value = s.whatsapp;
+      document.getElementById("set-notice").value = s.noticeMin;
+      document.getElementById("set-tol").value = s.toleranceMin;
+      document.getElementById("set-p-corte").value = s.prices.corte;
+      document.getElementById("set-p-dom").value = s.prices.domicilio;
+      document.getElementById("set-p-pack").value = s.prices.pack;
+      document.getElementById("set-p-abono").value = s.prices.abono;
+      document.getElementById("set-p-masc").value = s.prices.mascarilla;
+      document.getElementById("set-p-barba").value = s.prices.barba;
+      document.getElementById("set-p-linea").value = s.prices.linea;
+      document.getElementById("set-p-diseno").value = s.prices.diseno;
+      document.getElementById("set-pin").value = s.pin;
+
+      document.getElementById("bank-banco").value = s.bank.banco || "";
+      document.getElementById("bank-tipo").value = s.bank.tipo || "";
+      document.getElementById("bank-num").value = s.bank.numero || "";
+      document.getElementById("bank-rut").value = s.bank.rut || "";
+      document.getElementById("bank-nombre").value = s.bank.nombre || "";
+      document.getElementById("bank-mail").value = s.bank.email || "";
+
+      const creds = getSupabaseCreds();
+      document.getElementById("sb-url-input").value = creds.url;
+      document.getElementById("sb-key-input").value = creds.key;
+    }
+
+    async function saveSettingsForm() {
+      const s = state.settings;
+      s.banner = document.getElementById("set-banner").value.trim();
+      s.address = document.getElementById("set-addr").value.trim() || "Lugo 3128";
+      s.whatsapp = cleanPhone(document.getElementById("set-wa").value) || "56944784154";
+      s.noticeMin = Number(document.getElementById("set-notice").value || 60);
+      s.toleranceMin = Number(document.getElementById("set-tol").value || 10);
+      s.prices = {
+        corte: Number(document.getElementById("set-p-corte").value || 10000),
+        domicilio: Number(document.getElementById("set-p-dom").value || 20000),
+        pack: Number(document.getElementById("set-p-pack").value || 40000),
+        abono: Number(document.getElementById("set-p-abono").value || 3000),
+        mascarilla: Number(document.getElementById("set-p-masc").value || 1000),
+        barba: Number(document.getElementById("set-p-barba").value || 2000),
+        linea: Number(document.getElementById("set-p-linea").value || 1000),
+        diseno: Number(document.getElementById("set-p-diseno").value || 2000),
+      };
+      s.pin = document.getElementById("set-pin").value.trim() || "1234";
+      s.bank = {
+        banco: document.getElementById("bank-banco").value.trim(),
+        tipo: document.getElementById("bank-tipo").value.trim(),
+        numero: document.getElementById("bank-num").value.trim(),
+        rut: document.getElementById("bank-rut").value.trim(),
+        nombre: document.getElementById("bank-nombre").value.trim(),
+        email: document.getElementById("bank-mail").value.trim(),
+      };
+      await saveSettingsCloud();
+      renderPublicUI();
+      showToast("Ajustes guardados");
+    }
+
+    async function saveSupabaseCreds() {
+      const url = normalizeSupabaseUrl(document.getElementById("sb-url-input").value);
+      const key = document.getElementById("sb-key-input").value.trim();
+      if (!url || !key) { showToast("Pega URL y Clave pública"); return; }
+      lsSet("layen_sb_url", url);
+      lsSet("layen_sb_key", key);
+      await initSupabase();
+      renderAdminAll();
+      showToast(state.isOnline ? "¡Conectado a Supabase en vivo!" : "No se pudo conectar, revisa SQL y claves");
+    }
+    async function clearSupabaseCreds() {
+      localStorage.removeItem("layen_sb_url");
+      localStorage.removeItem("layen_sb_key");
+      await initSupabase();
+      renderAdminAll();
+      showToast("Conexión por defecto restaurada");
+    }
+
+    let recognition = null;
+    function toggleVoice() {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) { showToast("Tu navegador no soporta voz"); return; }
+      if (recognition) { stopVoice(); return; }
+      recognition = new SR();
+      recognition.lang = "es-CL";
+      recognition.interimResults = false;
+      document.getElementById("voice-bar").classList.remove("hidden");
+      document.getElementById("voice-status").textContent = 'Escuchando… ej. "bloquear 16:00 hoy" o "liberar 18:30"';
+
+      recognition.onresult = async ev => {
+        const txt = ev.results[0][0].transcript.toLowerCase();
+        document.getElementById("voice-status").textContent = `Dijiste: "${txt}"`;
+        await handleVoiceCommand(txt);
+      };
+      recognition.onerror = () => { stopVoice(); };
+      recognition.onend = () => { recognition = null; };
+      recognition.start();
+    }
+    function stopVoice() {
+      if (recognition) { try { recognition.stop(); } catch {} recognition = null; }
+      document.getElementById("voice-bar").classList.add("hidden");
+    }
+    async function handleVoiceCommand(txt) {
+      const targetDate = txt.includes("mañana") ? addDays(todayChile(), 1) : todayChile();
+      const timeMatch = txt.match(/(\d{1,2})(?::|\s|h|\.)(\d{2})|\b(\d{1,2})\b/);
+      const parseHora = () => {
+        if (!timeMatch) return null;
+        if (timeMatch[1] && timeMatch[2]) return `${String(Number(timeMatch[1])).padStart(2, "0")}:${timeMatch[2]}`;
+        if (timeMatch[3] && Number(timeMatch[3]) <= 23) return `${String(Number(timeMatch[3])).padStart(2, "0")}:00`;
+        return null;
+      };
+
+      if (/bloquea|bloquear/.test(txt)) {
+        const h = parseHora();
+        if (h) { setAdminDate(targetDate); await blockSlot(targetDate, h, "Bloqueo por voz"); return; }
+      }
+      if (/libera|liberar|desbloquea|desbloquear/.test(txt)) {
+        const h = parseHora();
+        if (h) { setAdminDate(targetDate); await unblockSlot(targetDate, h); return; }
+      }
+      if (/pendiente/.test(txt)) { switchAdminTab("agenda"); state.pendingOnly = true; renderAdminAgenda(); return; }
+      if (/horario/.test(txt)) { switchAdminTab("horario"); return; }
+      if (/pack/.test(txt)) { switchAdminTab("packs"); return; }
+      if (/mañana/.test(txt)) { switchAdminTab("agenda"); setAdminDate(targetDate); return; }
+      if (/hoy|agenda/.test(txt)) { switchAdminTab("agenda"); setAdminDate(todayChile()); return; }
+      showToast("Comando no reconocido — prueba 'bloquear 16:00'");
+    }
+
+    (async function boot() {
+      state.selectedDate = todayChile();
+      state.adminDate = todayChile();
+      await initSupabase();
+      renderPublicUI();
+
+      const params = new URLSearchParams(window.location.search);
+      if (params.has("admin")) {
+        if (sessionStorage.getItem("layen_admin_auth") === "1") enterAdmin();
+        else openAdminGate();
+      }
+    })();
+  </script>
+</body>
+</html>
